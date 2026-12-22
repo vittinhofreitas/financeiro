@@ -5,46 +5,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel Financeiro</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style type="text/tailwindcss">
         body { font-family: 'Inter', sans-serif; }
         input[type="date"]::-webkit-calendar-picker-indicator,
         input[type="month"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: pointer; }
         .paid-item { text-decoration: line-through; opacity: 0.6; }
         .custom-scroll::-webkit-scrollbar { width: 4px; }
-        .custom-scroll::-webkit-scrollbar-track { background: #f5f5f4; } /* stone-100 */
-        .custom-scroll::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 10px; } /* stone-300 */
-        
-        /* Estilos da Calculadora */
-        #calc-widget { transition: transform 0.3s ease-in-out; z-index: 50; }
-        .calc-btn { @apply bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold py-2 rounded transition-colors; }
-        .calc-btn-op { @apply bg-amber-700 hover:bg-amber-800 text-white font-bold py-2 rounded; }
-        .sort-btn { @apply text-[10px] font-bold px-2 py-0.5 rounded border border-stone-200 hover:bg-stone-100 transition text-stone-500 uppercase flex items-center gap-1; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f5f5f4; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 10px; }
+
+        /* Estilos da Calculadora e Botões Auxiliares (compilados pelo Tailwind CDN) */
+        #calc-widget { transition: transform 0.25s ease-in-out; z-index: 50; }
+        .calc-btn { @apply bg-stone-100 hover:bg-stone-200 active:scale-95 text-stone-700 font-bold py-2.5 rounded-xl transition; }
+        .calc-btn-op { @apply bg-amber-700 hover:bg-amber-800 active:scale-95 text-white font-bold py-2.5 rounded-xl transition; }
+        .sort-btn { @apply text-[10px] font-bold px-2 py-1 rounded-lg border border-stone-200 hover:bg-stone-100 transition text-stone-500 uppercase flex items-center gap-1 whitespace-nowrap; }
     </style>
 </head>
-<body class="bg-stone-50 text-stone-800 pb-20">
+<body class="bg-stone-50 text-stone-800 pb-24">
 
     <div class="container mx-auto max-w-6xl p-4 sm:p-6">
         
         <!-- CABEÇALHO -->
-        <header class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4 bg-white p-6 rounded-3xl shadow-sm border border-stone-200">
+        <header class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4 bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-stone-200">
             <div class="text-center md:text-left flex items-center gap-4">
-                <div class="w-14 h-14 bg-amber-100 rounded-full flex items-center justify-center text-2xl shadow-inner">🤑</div>
+                <div class="w-14 h-14 bg-amber-100 rounded-full flex items-center justify-center text-2xl shadow-inner shrink-0">🤑</div>
                 <div>
-                    <h1 class="text-3xl font-black text-stone-900 tracking-tight">Painel <span class="text-amber-700">Financeiro</span></h1>
+                    <h1 class="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">Painel <span class="text-amber-700">Financeiro</span></h1>
                     <p class="text-amber-600 font-medium text-sm">Gestão Pessoal</p>
                 </div>
             </div>
-            <div class="flex gap-2 flex-wrap justify-center">
-                <div class="bg-stone-100 p-1 rounded-xl border border-stone-200 flex items-center mr-4">
+            <div class="flex gap-2 flex-wrap justify-center items-center">
+                <div class="bg-stone-100 p-1 rounded-xl border border-stone-200 flex items-center sm:mr-2">
                     <span class="px-3 text-[10px] font-bold text-stone-500 uppercase">Mês:</span>
-                    <input type="month" id="monthFilter" class="border-none bg-transparent focus:ring-0 font-bold text-stone-800 p-2 text-sm outline-none">
+                    <input type="month" id="monthFilter" class="border-none bg-transparent focus:ring-0 font-bold text-stone-800 p-1.5 text-sm outline-none">
                 </div>
-                <button onclick="exportData()" class="bg-white border border-stone-300 text-stone-600 px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-stone-100 transition shadow-sm">
+                <button onclick="exportData()" title="Exportar backup completo de todos os meses" class="bg-white border border-stone-300 text-stone-600 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 hover:bg-stone-100 transition shadow-sm">
                     💾 Backup
                 </button>
-                <button onclick="toggleCalc()" class="bg-amber-700 text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-amber-800 transition shadow-md">
-                    ➕ Calc
+                <button onclick="triggerRestore()" title="Importar arquivo de backup JSON" class="bg-white border border-stone-300 text-stone-600 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 hover:bg-stone-100 transition shadow-sm">
+                    📂 Restaurar
+                </button>
+                <input type="file" id="restore-input" accept=".json" class="hidden">
+                <button onclick="toggleCalc()" class="bg-amber-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 hover:bg-amber-800 transition shadow-md">
+                    🧮 Calc
                 </button>
             </div>
         </header>
@@ -52,71 +56,74 @@
         <main class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
             <!-- COLUNA 1: ENTRADAS E DEVEDORES -->
-            <div class="lg:col-span-1 space-y-6">
+            <div class="lg:col-span-1 space-y-6 order-2 lg:order-1">
                 
-                <!-- Renda: Trancista -->
+                <!-- Renda Fixa -->
                 <section class="bg-white p-6 rounded-3xl shadow-sm border border-stone-200 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-1.5 h-full bg-green-600"></div>
-                    <div class="flex justify-between items-start mb-4">
+                    <div class="flex justify-between items-start gap-2 mb-4">
                         <div>
-                            <h2 class="text-lg font-bold text-stone-800">Renda Fixa:</h2>
-                            <span class="text-[10px] bg-green-50 text-green-700 px-2 py-1 rounded-full uppercase font-bold">Renda Principal</span>
+                            <h2 class="text-lg font-bold text-stone-800">Renda Fixa</h2>
+                            <span class="text-[10px] bg-green-50 text-green-700 px-2 py-0.5 rounded-full uppercase font-bold">Renda Principal</span>
                         </div>
-                        <button onclick="toggleSort('rendas')" class="sort-btn" id="btn-sort-rendas"><span>⇅</span> Pendentes</button>
+                        <button onclick="toggleSort('rendas')" class="sort-btn" id="btn-sort-rendas"></button>
                     </div>
                     <form id="renda-form" class="space-y-3 mb-4">
-                        <input type="text" id="renda-name" placeholder="Ex: Procedimentos, Salário..." class="w-full border-stone-200 rounded-xl text-sm border p-3 focus:border-green-500" required>
+                        <input type="text" id="renda-name" placeholder="Ex: Salário, Procedimentos..." class="w-full border-stone-200 rounded-xl text-sm border p-3 focus:outline-none focus:border-green-500" required>
                         <div class="flex gap-2">
-                            <input type="text" id="renda-value" placeholder="R$ 0,00" class="currency-input flex-grow border-stone-200 rounded-xl text-sm border p-3 font-bold text-green-700 focus:border-green-500" required>
-                            <button type="submit" id="btn-submit-renda" class="bg-green-600 text-white font-black py-2 px-6 rounded-xl hover:bg-green-700 transition">+</button>
+                            <input type="text" id="renda-value" inputmode="numeric" placeholder="R$ 0,00" class="currency-input flex-grow min-w-0 border-stone-200 rounded-xl text-sm border p-3 font-bold text-green-700 focus:outline-none focus:border-green-500" required>
+                            <button type="submit" id="btn-submit-renda" class="bg-green-600 hover:bg-green-700 text-white font-black py-2 px-5 rounded-xl transition shrink-0">+</button>
+                            <button type="button" id="btn-cancel-renda" onclick="cancelEdit('rendas')" title="Cancelar edição" class="hidden bg-stone-200 hover:bg-stone-300 text-stone-600 font-bold py-2 px-3 rounded-xl transition shrink-0">✕</button>
                         </div>
                     </form>
-                    <div id="renda-list" class="space-y-2 max-h-40 overflow-y-auto pr-1 custom-scroll"></div>
+                    <div id="renda-list" class="space-y-2 max-h-48 overflow-y-auto pr-1 custom-scroll"></div>
                 </section>
 
-                <!-- Renda: Bartender -->
+                <!-- Renda Avulsa -->
                 <section class="bg-white p-6 rounded-3xl shadow-sm border border-stone-200 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-1.5 h-full bg-emerald-500"></div>
-                    <div class="flex justify-between items-start mb-4">
+                    <div class="flex justify-between items-start gap-2 mb-4">
                         <div>
-                            <h2 class="text-lg font-bold text-stone-800">Renda Avulsa:</h2>
-                            <span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-1 rounded-full uppercase font-bold">Eventos / Diárias</span>
+                            <h2 class="text-lg font-bold text-stone-800">Renda Avulsa</h2>
+                            <span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full uppercase font-bold">Extras / Diárias</span>
                         </div>
-                        <button onclick="toggleSort('bartender')" class="sort-btn" id="btn-sort-bartender"><span>⇅</span> Pendentes</button>
+                        <button onclick="toggleSort('avulsas')" class="sort-btn" id="btn-sort-avulsas"></button>
                     </div>
-                    <form id="bartender-form" class="space-y-3 mb-4">
-                        <input type="text" id="bartender-name" placeholder="Ex: Diária Bar, Caixinha..." class="w-full border-stone-200 rounded-xl text-sm border p-3 focus:border-emerald-500" required>
+                    <form id="avulsa-form" class="space-y-3 mb-4">
+                        <input type="text" id="avulsa-name" placeholder="Ex: Freelance, Diária, Caixinha..." class="w-full border-stone-200 rounded-xl text-sm border p-3 focus:outline-none focus:border-emerald-500" required>
                         <div class="flex gap-2">
-                            <input type="text" id="bartender-value" placeholder="R$ 0,00" class="currency-input flex-grow border-stone-200 rounded-xl text-sm border p-3 font-bold text-emerald-700 focus:border-emerald-500" required>
-                            <button type="submit" id="btn-submit-bartender" class="bg-emerald-500 text-white font-black py-2 px-6 rounded-xl hover:bg-emerald-600 transition">+</button>
+                            <input type="text" id="avulsa-value" inputmode="numeric" placeholder="R$ 0,00" class="currency-input flex-grow min-w-0 border-stone-200 rounded-xl text-sm border p-3 font-bold text-emerald-700 focus:outline-none focus:border-emerald-500" required>
+                            <button type="submit" id="btn-submit-avulsa" class="bg-emerald-500 hover:bg-emerald-600 text-white font-black py-2 px-5 rounded-xl transition shrink-0">+</button>
+                            <button type="button" id="btn-cancel-avulsa" onclick="cancelEdit('avulsas')" title="Cancelar edição" class="hidden bg-stone-200 hover:bg-stone-300 text-stone-600 font-bold py-2 px-3 rounded-xl transition shrink-0">✕</button>
                         </div>
                     </form>
-                    <div id="bartender-list" class="space-y-2 max-h-40 overflow-y-auto pr-1 custom-scroll"></div>
+                    <div id="avulsa-list" class="space-y-2 max-h-48 overflow-y-auto pr-1 custom-scroll"></div>
                 </section>
 
                 <!-- A Receber / Devedores -->
                 <section class="bg-white p-6 rounded-3xl shadow-sm border border-stone-200 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-1.5 h-full bg-teal-500"></div>
-                    <div class="flex justify-between items-start mb-4">
+                    <div class="flex justify-between items-start gap-2 mb-4">
                         <div>
                             <h2 class="text-lg font-bold text-stone-800">A Receber</h2>
-                            <span class="text-[10px] bg-teal-50 text-teal-600 px-2 py-1 rounded-full uppercase font-bold">Devedores / Reembolsos</span>
+                            <span class="text-[10px] bg-teal-50 text-teal-600 px-2 py-0.5 rounded-full uppercase font-bold">Devedores / Reembolsos</span>
                         </div>
-                        <button onclick="toggleSort('aportes')" class="sort-btn" id="btn-sort-aportes"><span>⇅</span> Pendentes</button>
+                        <button onclick="toggleSort('aportes')" class="sort-btn" id="btn-sort-aportes"></button>
                     </div>
                     <form id="aporte-form" class="space-y-3 mb-4">
-                        <input type="text" id="aporte-name" placeholder="Quem está devendo?" class="w-full border-stone-200 rounded-xl text-sm border p-3 focus:border-teal-500" required>
+                        <input type="text" id="aporte-name" placeholder="Quem está devendo?" class="w-full border-stone-200 rounded-xl text-sm border p-3 focus:outline-none focus:border-teal-500" required>
                         <div class="flex gap-2">
-                            <input type="text" id="aporte-value" placeholder="R$ 0,00" class="currency-input flex-grow border-stone-200 rounded-xl text-sm border p-3 font-bold text-teal-700 focus:border-teal-500" required>
-                            <button type="submit" id="btn-submit-aporte" class="bg-teal-600 text-white font-black py-2 px-6 rounded-xl hover:bg-teal-700 transition">+</button>
+                            <input type="text" id="aporte-value" inputmode="numeric" placeholder="R$ 0,00" class="currency-input flex-grow min-w-0 border-stone-200 rounded-xl text-sm border p-3 font-bold text-teal-700 focus:outline-none focus:border-teal-500" required>
+                            <button type="submit" id="btn-submit-aporte" class="bg-teal-600 hover:bg-teal-700 text-white font-black py-2 px-5 rounded-xl transition shrink-0">+</button>
+                            <button type="button" id="btn-cancel-aporte" onclick="cancelEdit('aportes')" title="Cancelar edição" class="hidden bg-stone-200 hover:bg-stone-300 text-stone-600 font-bold py-2 px-3 rounded-xl transition shrink-0">✕</button>
                         </div>
                     </form>
-                    <div id="aporte-list" class="space-y-2 max-h-40 overflow-y-auto pr-1 custom-scroll"></div>
+                    <div id="aporte-list" class="space-y-2 max-h-48 overflow-y-auto pr-1 custom-scroll"></div>
                 </section>
             </div>
 
             <!-- COLUNA 2: DESPESAS, CONTAS E PREVISTOS -->
-            <div class="lg:col-span-1 space-y-6">
+            <div class="lg:col-span-1 space-y-6 order-3 lg:order-2">
                 
                 <!-- Adicionar Despesa -->
                 <section class="bg-white p-6 rounded-3xl shadow-sm border border-stone-200 relative overflow-hidden">
@@ -124,10 +131,10 @@
                     <h2 class="text-lg font-bold text-stone-800 mb-4">Nova Despesa</h2>
                     <form id="expense-form" class="space-y-4">
                         <div>
-                            <input type="text" id="expense-desc" class="w-full border-stone-200 rounded-xl border p-3 text-sm focus:border-orange-400" placeholder="O que você pagou/comprou?" required>
+                            <input type="text" id="expense-desc" class="w-full border-stone-200 rounded-xl border p-3 text-sm focus:outline-none focus:border-orange-400" placeholder="O que você pagou/comprou?" required>
                         </div>
                         <div>
-                            <select id="expense-category" class="w-full border-stone-200 rounded-xl border p-3 text-sm bg-stone-50 focus:border-orange-400 text-stone-700" required>
+                            <select id="expense-category" class="w-full border-stone-200 rounded-xl border p-3 text-sm bg-stone-50 focus:outline-none focus:border-orange-400 text-stone-700" required>
                                 <option value="" disabled selected>Escolha a categoria...</option>
                                 <option value="🛒 Alimentação">🛒 Alimentação</option>
                                 <option value="💄 Beleza / Pessoal">💄 Beleza / Pessoal</option>
@@ -137,15 +144,18 @@
                                 <option value="⚙️ Outros">⚙️ Outros</option>
                             </select>
                         </div>
-                        <div class="grid grid-cols-2 gap-4">
+                        <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <input type="date" id="expense-date" class="w-full border-stone-200 rounded-xl border p-3 text-sm focus:border-orange-400" required>
+                                <input type="date" id="expense-date" class="w-full border-stone-200 rounded-xl border p-3 text-sm focus:outline-none focus:border-orange-400" required>
                             </div>
                             <div>
-                                <input type="text" id="expense-value" class="currency-input w-full border-stone-200 rounded-xl border p-3 font-black text-orange-600 focus:border-orange-400" placeholder="R$ 0,00" required>
+                                <input type="text" id="expense-value" inputmode="numeric" class="currency-input w-full border-stone-200 rounded-xl border p-3 font-black text-orange-600 focus:outline-none focus:border-orange-400" placeholder="R$ 0,00" required>
                             </div>
                         </div>
-                        <button type="submit" id="btn-submit-expense" class="w-full bg-orange-500 text-white font-black py-3 px-4 rounded-xl hover:bg-orange-600 transition shadow-md shadow-orange-200">Registrar no Caixa</button>
+                        <div class="flex gap-2">
+                            <button type="submit" id="btn-submit-expense" class="w-full bg-orange-500 text-white font-black py-3 px-4 rounded-xl hover:bg-orange-600 transition shadow-md shadow-orange-200">Registrar no Caixa</button>
+                            <button type="button" id="btn-cancel-expense" onclick="cancelExpenseEdit()" class="hidden bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold py-3 px-4 rounded-xl transition shrink-0">Cancelar</button>
+                        </div>
                     </form>
                 </section>
 
@@ -153,111 +163,133 @@
                 <section class="bg-white p-6 rounded-3xl shadow-sm border border-stone-200">
                      <div class="flex justify-between items-center mb-4 border-b border-stone-100 pb-3">
                         <h2 class="text-[10px] font-black uppercase tracking-widest text-stone-400">Extrato de Saídas</h2>
-                        <button onclick="toggleSort('despesas')" class="sort-btn" id="btn-sort-despesas"><span>📅</span> Data</button>
+                        <button onclick="toggleSort('despesas')" class="sort-btn" id="btn-sort-despesas"></button>
                      </div>
-                     <div id="expense-list" class="space-y-3 max-h-[300px] overflow-y-auto pr-2 custom-scroll text-sm">
-                         <p class="text-center text-stone-400 py-4 italic text-xs">Nenhum gasto registrado.</p>
-                     </div>
+                     <div id="expense-list" class="space-y-3 max-h-[320px] overflow-y-auto pr-1 custom-scroll text-sm"></div>
                 </section>
 
                 <!-- Contas Fixas -->
                 <section class="bg-white p-6 rounded-3xl shadow-sm border border-stone-200 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-1.5 h-full bg-rose-500"></div>
-                    <div class="flex justify-between items-start mb-4">
+                    <div class="flex justify-between items-start gap-2 mb-4 flex-wrap">
                         <h2 class="text-lg font-bold text-stone-800">Contas Fixas</h2>
-                        <button onclick="toggleSort('contas')" class="sort-btn" id="btn-sort-contas"><span>⇅</span> Pendentes</button>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="copyPrevMonthBills()" title="Importar contas fixas do mês anterior" class="sort-btn text-rose-600 border-rose-200 hover:bg-rose-50">↺ Mês ant.</button>
+                            <button onclick="toggleSort('contas')" class="sort-btn" id="btn-sort-contas"></button>
+                        </div>
                     </div>
-                     <form id="bill-form" class="space-y-3 mb-4">
-                        <input type="text" id="bill-name" placeholder="Ex: Internet, Celular..." class="w-full border-stone-200 rounded-xl text-sm border p-3 focus:border-rose-400" required>
+                    <form id="bill-form" class="space-y-3 mb-4">
+                        <input type="text" id="bill-name" placeholder="Ex: Internet, Celular, Aluguel..." class="w-full border-stone-200 rounded-xl text-sm border p-3 focus:outline-none focus:border-rose-400" required>
                         <div class="flex gap-2">
-                            <input type="text" id="bill-value" placeholder="R$ 0,00" class="currency-input flex-grow border-stone-200 rounded-xl text-sm border p-3 font-bold text-rose-600 focus:border-rose-400" required>
-                            <button type="submit" id="btn-submit-bill" class="bg-rose-500 text-white font-black py-2 px-6 rounded-xl hover:bg-rose-600 transition">+</button>
+                            <input type="text" id="bill-value" inputmode="numeric" placeholder="R$ 0,00" class="currency-input flex-grow min-w-0 border-stone-200 rounded-xl text-sm border p-3 font-bold text-rose-600 focus:outline-none focus:border-rose-400" required>
+                            <button type="submit" id="btn-submit-bill" class="bg-rose-500 hover:bg-rose-600 text-white font-black py-2 px-5 rounded-xl transition shrink-0">+</button>
+                            <button type="button" id="btn-cancel-bill" onclick="cancelEdit('contas')" title="Cancelar edição" class="hidden bg-stone-200 hover:bg-stone-300 text-stone-600 font-bold py-2 px-3 rounded-xl transition shrink-0">✕</button>
                         </div>
                     </form>
-                    <div id="bill-list" class="space-y-3 max-h-40 overflow-y-auto pr-1 custom-scroll"></div>
+                    <div id="bill-list" class="space-y-2 max-h-48 overflow-y-auto pr-1 custom-scroll"></div>
                 </section>
 
                 <!-- Gastos Previstos -->
                 <section class="bg-white p-6 rounded-3xl shadow-sm border border-stone-200 relative overflow-hidden">
                     <div class="absolute top-0 left-0 w-1.5 h-full bg-amber-500"></div>
-                    <div class="flex justify-between items-start mb-4">
+                    <div class="flex justify-between items-start gap-2 mb-4">
                         <div>
                             <h2 class="text-lg font-bold text-stone-800">Gastos Previstos</h2>
-                            <span class="text-[10px] bg-amber-50 text-amber-600 px-2 py-1 rounded-full uppercase font-bold">Planejamento</span>
+                            <span class="text-[10px] bg-amber-50 text-amber-600 px-2 py-0.5 rounded-full uppercase font-bold">Planejamento</span>
                         </div>
+                        <button onclick="toggleSort('previstos')" class="sort-btn" id="btn-sort-previstos"></button>
                     </div>
                     <form id="previsto-form" class="space-y-3 mb-4">
-                        <input type="text" id="previsto-name" placeholder="Ex: Roupas, Presente..." class="w-full border-stone-200 rounded-xl text-sm border p-3 focus:border-amber-400" required>
+                        <input type="text" id="previsto-name" placeholder="Ex: Roupas, Presente..." class="w-full border-stone-200 rounded-xl text-sm border p-3 focus:outline-none focus:border-amber-400" required>
                         <div class="flex gap-2">
-                            <input type="text" id="previsto-value" placeholder="R$ 0,00" class="currency-input flex-grow border-stone-200 rounded-xl text-sm border p-3 font-bold text-amber-700 focus:border-amber-400" required>
-                            <button type="submit" id="btn-submit-previsto" class="bg-amber-500 text-white font-black py-2 px-6 rounded-xl hover:bg-amber-600 transition">+</button>
+                            <input type="text" id="previsto-value" inputmode="numeric" placeholder="R$ 0,00" class="currency-input flex-grow min-w-0 border-stone-200 rounded-xl text-sm border p-3 font-bold text-amber-700 focus:outline-none focus:border-amber-400" required>
+                            <button type="submit" id="btn-submit-previsto" class="bg-amber-500 hover:bg-amber-600 text-white font-black py-2 px-5 rounded-xl transition shrink-0">+</button>
+                            <button type="button" id="btn-cancel-previsto" onclick="cancelEdit('previstos')" title="Cancelar edição" class="hidden bg-stone-200 hover:bg-stone-300 text-stone-600 font-bold py-2 px-3 rounded-xl transition shrink-0">✕</button>
                         </div>
                     </form>
-                    <div id="previsto-list" class="space-y-2 max-h-40 overflow-y-auto pr-1 custom-scroll"></div>
+                    <div id="previsto-list" class="space-y-2 max-h-48 overflow-y-auto pr-1 custom-scroll"></div>
                 </section>
             </div>
 
-            <!-- COLUNA 3: VISÃO GERAL -->
-            <div class="lg:col-span-1 space-y-6">
-                <section class="bg-stone-900 p-6 rounded-[2rem] shadow-xl sticky top-6 text-white border-b-8 border-stone-700">
-                    <h2 class="text-xl font-black mb-6 text-center text-amber-100 tracking-tight">Visão Geral do Caixa</h2>
+            <!-- COLUNA 3: VISÃO GERAL (Prioridade no topo em telas mobile) -->
+            <div class="lg:col-span-1 space-y-6 order-1 lg:order-3">
+                <section class="bg-stone-900 p-6 rounded-[2rem] shadow-xl lg:sticky lg:top-6 text-white border-b-8 border-stone-700">
+                    <h2 class="text-xl font-black mb-5 text-center text-amber-100 tracking-tight">Visão Geral do Caixa</h2>
                     
                     <div class="space-y-4">
-                        
-                        <div class="bg-stone-800/50 p-4 rounded-2xl border border-stone-700 space-y-3">
+                        <!-- Destaques principais -->
+                        <div class="bg-white/10 p-5 rounded-2xl text-center border border-white/10 backdrop-blur-sm shadow-inner">
+                            <p class="text-[10px] font-bold uppercase opacity-80 mb-1 tracking-widest text-amber-100">Dinheiro em Caixa Hoje</p>
+                            <p id="sobra-display" class="text-4xl font-black text-white drop-shadow-md">R$ 0,00</p>
+                            <p class="text-[9px] mt-2.5 opacity-55 leading-tight">* Saldo Anterior + (Entradas - Saídas - Previstos Pagos)</p>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-amber-700 to-orange-600 p-4 rounded-2xl text-center shadow-lg">
+                            <p class="text-[9px] font-bold uppercase text-amber-100 mb-1 tracking-widest">Livre p/ Gastar (Projeção)</p>
+                            <p id="projecao-display" class="text-2xl font-black text-white">R$ 0,00</p>
+                            <p class="text-[9px] mt-1 opacity-80 leading-tight">* Caixa Hoje - Gastos Previstos Pendentes</p>
+                        </div>
+
+                        <!-- Barra de Comprometimento da Renda -->
+                        <div class="bg-stone-800/70 p-3.5 rounded-2xl border border-stone-700/80">
+                            <div class="flex justify-between items-center text-[11px] mb-1.5">
+                                <span class="text-stone-300 font-medium">Comprometimento do Mês</span>
+                                <span id="resumo-comprometimento-pct" class="font-black text-emerald-400">0%</span>
+                            </div>
+                            <div class="w-full h-2 bg-stone-700 rounded-full overflow-hidden">
+                                <div id="resumo-comprometimento-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                            <p class="text-[9px] text-stone-400 mt-1.5">Saídas realizadas em relação às entradas do mês</p>
+                        </div>
+
+                        <!-- Detalhamento -->
+                        <div class="bg-stone-800/50 p-4 rounded-2xl border border-stone-700 space-y-2.5">
                             <div class="flex justify-between items-center">
-                                <span class="text-xs text-stone-300">Trancista (Recebido)</span>
-                                <span id="resumo-renda-recebida" class="font-bold text-green-400">R$ 0,00</span>
+                                <span class="text-xs text-stone-300">Renda Fixa (Recebido)</span>
+                                <span id="resumo-renda-recebida" class="font-bold text-green-400 text-sm">R$ 0,00</span>
                             </div>
                             <div class="flex justify-between items-center">
-                                <span class="text-xs text-stone-300">Bartender (Recebido)</span>
-                                <span id="resumo-bartender" class="font-bold text-emerald-400">R$ 0,00</span>
+                                <span class="text-xs text-stone-300">Renda Avulsa (Recebido)</span>
+                                <span id="resumo-avulsa" class="font-bold text-emerald-400 text-sm">R$ 0,00</span>
                             </div>
                             <div class="flex justify-between items-center">
                                 <span class="text-xs text-stone-300">A Receber / Reembolsos</span>
-                                <span id="resumo-aportes" class="font-bold text-teal-400">R$ 0,00</span>
+                                <span id="resumo-aportes" class="font-bold text-teal-400 text-sm">R$ 0,00</span>
                             </div>
+                            <div class="flex justify-between items-center text-[11px] bg-stone-900/40 px-2.5 py-1.5 rounded-lg">
+                                <span class="text-stone-400">Ainda pendente a receber</span>
+                                <span id="resumo-pendente-receber" class="font-bold text-teal-300">R$ 0,00</span>
+                            </div>
+
                             <div class="h-px w-full bg-stone-700 my-1"></div>
                             
                             <div class="flex justify-between items-center">
                                 <span class="text-xs text-stone-300">Contas Fixas Pagas</span>
-                                <span id="resumo-pagas" class="font-bold text-rose-400">R$ 0,00</span>
+                                <span id="resumo-pagas" class="font-bold text-rose-400 text-sm">R$ 0,00</span>
+                            </div>
+                            <div class="flex justify-between items-center text-[11px] bg-stone-900/40 px-2.5 py-1.5 rounded-lg">
+                                <span class="text-stone-400">Contas Fixas a pagar</span>
+                                <span id="resumo-contas-pendentes" class="font-bold text-rose-300">R$ 0,00</span>
                             </div>
                             
-                            <!-- Seção de Gastos Variáveis e Categorias -->
-                            <div class="flex flex-col gap-1">
+                            <!-- Gastos Variáveis e Categorias -->
+                            <div class="flex flex-col gap-1 pt-1">
                                 <div class="flex justify-between items-center">
                                     <span class="text-xs text-stone-300">Gastos Variáveis Total</span>
-                                    <span id="resumo-despesas" class="font-bold text-orange-400">R$ 0,00</span>
+                                    <span id="resumo-despesas" class="font-bold text-orange-400 text-sm">R$ 0,00</span>
                                 </div>
-                                <div id="resumo-categorias" class="pl-2 border-l border-stone-700 mt-1 space-y-1">
-                                    <!-- Categorias inseridas via JS -->
-                                </div>
+                                <div id="resumo-categorias" class="pl-2 border-l border-stone-700 mt-1 space-y-1"></div>
                             </div>
                             
-                            <div class="flex justify-between items-center border-t border-dashed border-stone-700 pt-3">
-                                <span class="text-xs text-amber-300">Previstos (Ainda Pendentes)</span>
-                                <span id="resumo-previstos" class="font-bold text-amber-300">R$ 0,00</span>
+                            <div class="flex justify-between items-center border-t border-dashed border-stone-700 pt-2.5">
+                                <span class="text-xs text-amber-300">Previstos (Pendentes)</span>
+                                <span id="resumo-previstos" class="font-bold text-amber-300 text-sm">R$ 0,00</span>
                             </div>
                         </div>
 
-                        <div class="pt-2">
-                            <div class="flex justify-between items-center p-3 bg-black/20 rounded-xl mb-3">
-                                <span class="text-xs text-amber-100">Saldo de Meses Anteriores</span>
-                                <span id="resumo-saldo-anterior" class="font-black text-amber-100">R$ 0,00</span>
-                            </div>
-
-                             <div class="bg-white/10 p-5 rounded-2xl text-center border border-white/10 backdrop-blur-sm shadow-inner">
-                                <p class="text-[10px] font-bold uppercase opacity-80 mb-1 tracking-widest text-amber-100">Dinheiro em Caixa Hoje</p>
-                                <p id="sobra-display" class="text-4xl font-black text-white drop-shadow-md">R$ 0,00</p>
-                                <p class="text-[9px] mt-3 opacity-50 leading-tight">* Saldo Anterior + (Entradas - Saídas - Previstos Pagos)</p>
-                            </div>
-
-                            <div class="mt-3 bg-gradient-to-r from-amber-700 to-orange-600 p-4 rounded-2xl text-center shadow-lg">
-                                <p class="text-[9px] font-bold uppercase text-amber-100 mb-1 tracking-widest">Livre p/ Gastar (Projeção)</p>
-                                <p id="projecao-display" class="text-2xl font-black text-white">R$ 0,00</p>
-                                <p class="text-[9px] mt-1 opacity-80 leading-tight">* Caixa Hoje - Gastos Previstos Pendentes</p>
-                            </div>
+                        <div class="flex justify-between items-center p-3 bg-black/25 rounded-xl">
+                            <span class="text-xs text-amber-100">Saldo de Meses Anteriores</span>
+                            <span id="resumo-saldo-anterior" class="font-black text-amber-100 text-sm">R$ 0,00</span>
                         </div>
                     </div>
                 </section>
@@ -266,13 +298,13 @@
     </div>
 
     <!-- WIDGET CALCULADORA -->
-    <div id="calc-widget" class="fixed bottom-6 right-6 w-64 bg-white rounded-3xl shadow-2xl border border-stone-200 hidden transform overflow-hidden">
+    <div id="calc-widget" class="fixed bottom-6 right-6 w-64 bg-white rounded-3xl shadow-2xl border border-stone-200 hidden overflow-hidden">
         <div class="bg-stone-800 text-white p-4 flex justify-between items-center">
             <span class="text-xs font-black uppercase tracking-widest">Calculadora</span>
-            <button onclick="toggleCalc()" class="hover:bg-stone-700 rounded px-2 font-bold">&times;</button>
+            <button onclick="toggleCalc()" class="hover:bg-stone-700 rounded-lg px-2 py-0.5 font-bold">&times;</button>
         </div>
-        <div class="p-5">
-            <input type="text" id="calc-display" class="w-full text-right text-3xl font-mono bg-stone-50 border-none p-3 mb-4 rounded-xl focus:ring-0 text-stone-700" readonly value="0">
+        <div class="p-4">
+            <input type="text" id="calc-display" class="w-full text-right text-2xl font-mono bg-stone-50 border border-stone-200 p-3 mb-3 rounded-xl focus:outline-none text-stone-700" readonly value="0">
             <div class="grid grid-cols-4 gap-2">
                 <button onclick="calcClear()" class="calc-btn bg-rose-50 text-rose-500 hover:bg-rose-100">C</button>
                 <button onclick="calcOp('/')" class="calc-btn-op">÷</button>
@@ -295,64 +327,119 @@
                 <button onclick="calcEqual()" class="calc-btn-op row-span-2 bg-amber-600 hover:bg-amber-700 text-xl">=</button>
                 
                 <button onclick="calcNum('0')" class="calc-btn col-span-2">0</button>
-                <button onclick="calcNum('.')" class="calc-btn font-bold">.</button>
+                <button onclick="calcNum('.')" class="calc-btn font-bold">,</button>
             </div>
         </div>
     </div>
 
+    <!-- TOAST DE NOTIFICAÇÃO / DESFAZER -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 bg-stone-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-stone-700 text-sm">
+        <span id="toast-msg" class="font-medium"></span>
+        <button id="toast-undo-btn" onclick="undoDelete()" class="hidden bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs px-3 py-1.5 rounded-lg transition">Desfazer</button>
+    </div>
+
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    // ESTADO DE ORDENAÇÃO
-    let sorts = {
-        rendas: 'status',
-        bartender: 'status',
-        contas: 'status',
-        despesas: 'date',
-        aportes: 'status'
+    const STORAGE_PREFIX = 'painel_fin';
+    const LIST_KEYS = ['rendas', 'avulsas', 'aportes', 'contas', 'despesas', 'previstos'];
+
+    // CONFIGURAÇÃO GENÉRICA DOS CHECKLISTS (DRY)
+    const CHECKLIST_CONFIG = {
+        rendas: {
+            formId: 'renda-form',
+            nameId: 'renda-name',
+            valueId: 'renda-value',
+            listId: 'renda-list',
+            submitBtnId: 'btn-submit-renda',
+            cancelBtnId: 'btn-cancel-renda',
+            sortBtnId: 'btn-sort-rendas',
+            emptyText: 'Nenhuma entrada cadastrada.',
+            paidClass: 'bg-green-50/50 border-green-100 opacity-65',
+            checkClass: 'text-green-600 focus:ring-green-500',
+            defaultBtnClass: 'bg-green-600 hover:bg-green-700 text-white font-black py-2 px-5 rounded-xl transition shrink-0'
+        },
+        avulsas: {
+            formId: 'avulsa-form',
+            nameId: 'avulsa-name',
+            valueId: 'avulsa-value',
+            listId: 'avulsa-list',
+            submitBtnId: 'btn-submit-avulsa',
+            cancelBtnId: 'btn-cancel-avulsa',
+            sortBtnId: 'btn-sort-avulsas',
+            emptyText: 'Nenhuma renda avulsa registrada.',
+            paidClass: 'bg-emerald-50/50 border-emerald-100 opacity-65',
+            checkClass: 'text-emerald-600 focus:ring-emerald-500',
+            defaultBtnClass: 'bg-emerald-500 hover:bg-emerald-600 text-white font-black py-2 px-5 rounded-xl transition shrink-0'
+        },
+        aportes: {
+            formId: 'aporte-form',
+            nameId: 'aporte-name',
+            valueId: 'aporte-value',
+            listId: 'aporte-list',
+            submitBtnId: 'btn-submit-aporte',
+            cancelBtnId: 'btn-cancel-aporte',
+            sortBtnId: 'btn-sort-aportes',
+            emptyText: 'Ninguém devendo no momento.',
+            paidClass: 'bg-teal-50/50 border-teal-100 opacity-65',
+            checkClass: 'text-teal-600 focus:ring-teal-500',
+            defaultBtnClass: 'bg-teal-600 hover:bg-teal-700 text-white font-black py-2 px-5 rounded-xl transition shrink-0'
+        },
+        contas: {
+            formId: 'bill-form',
+            nameId: 'bill-name',
+            valueId: 'bill-value',
+            listId: 'bill-list',
+            submitBtnId: 'btn-submit-bill',
+            cancelBtnId: 'btn-cancel-bill',
+            sortBtnId: 'btn-sort-contas',
+            emptyText: 'Nenhuma conta cadastrada.',
+            paidClass: 'bg-rose-50/50 border-rose-100 opacity-65',
+            checkClass: 'text-rose-500 focus:ring-rose-500',
+            defaultBtnClass: 'bg-rose-500 hover:bg-rose-600 text-white font-black py-2 px-5 rounded-xl transition shrink-0'
+        },
+        previstos: {
+            formId: 'previsto-form',
+            nameId: 'previsto-name',
+            valueId: 'previsto-value',
+            listId: 'previsto-list',
+            submitBtnId: 'btn-submit-previsto',
+            cancelBtnId: 'btn-cancel-previsto',
+            sortBtnId: 'btn-sort-previstos',
+            emptyText: 'Nenhuma previsão de gasto.',
+            paidClass: 'bg-amber-50/50 border-amber-100 opacity-65',
+            checkClass: 'text-amber-500 focus:ring-amber-500',
+            defaultBtnClass: 'bg-amber-500 hover:bg-amber-600 text-white font-black py-2 px-5 rounded-xl transition shrink-0'
+        }
     };
 
-    // ESTADO DE EDIÇÃO
-    let editing = {
+    const EXPENSE_DEFAULT_BTN_CLASS = 'w-full bg-orange-500 text-white font-black py-3 px-4 rounded-xl hover:bg-orange-600 transition shadow-md shadow-orange-200';
+
+    // ESTADO
+    const sorts = {
+        rendas: 'status',
+        avulsas: 'status',
+        aportes: 'status',
+        contas: 'status',
+        previstos: 'status',
+        despesas: 'date'
+    };
+
+    const editing = {
         rendas: null,
-        bartender: null,
+        avulsas: null,
         aportes: null,
         contas: null,
-        despesas: null,
-        previstos: null
+        previstos: null,
+        despesas: null
     };
 
-    // ELEMENTOS DO DOM
+    let lastDeleted = null;
+    let toastTimer = null;
+
+    // ELEMENTOS FIXOS
     const monthFilter = document.getElementById('monthFilter');
-    
-    // Trancista
-    const rendaForm = document.getElementById('renda-form');
-    const rendaNameInput = document.getElementById('renda-name');
-    const rendaValueInput = document.getElementById('renda-value');
-    const rendaListEl = document.getElementById('renda-list');
-    const btnSubmitRenda = document.getElementById('btn-submit-renda');
+    const restoreInput = document.getElementById('restore-input');
 
-    // Bartender
-    const bartenderForm = document.getElementById('bartender-form');
-    const bartenderNameInput = document.getElementById('bartender-name');
-    const bartenderValueInput = document.getElementById('bartender-value');
-    const bartenderListEl = document.getElementById('bartender-list');
-    const btnSubmitBartender = document.getElementById('btn-submit-bartender');
-
-    // Aportes
-    const aporteForm = document.getElementById('aporte-form');
-    const aporteNameInput = document.getElementById('aporte-name');
-    const aporteValueInput = document.getElementById('aporte-value');
-    const aporteListEl = document.getElementById('aporte-list');
-    const btnSubmitAporte = document.getElementById('btn-submit-aporte');
-
-    // Contas
-    const billForm = document.getElementById('bill-form');
-    const billNameInput = document.getElementById('bill-name');
-    const billValueInput = document.getElementById('bill-value');
-    const billListEl = document.getElementById('bill-list');
-    const btnSubmitBill = document.getElementById('btn-submit-bill');
-
-    // Despesas Variáveis
     const expenseForm = document.getElementById('expense-form');
     const expenseDescInput = document.getElementById('expense-desc');
     const expenseCategoryInput = document.getElementById('expense-category');
@@ -360,209 +447,234 @@ document.addEventListener('DOMContentLoaded', () => {
     const expenseDateInput = document.getElementById('expense-date');
     const expenseListEl = document.getElementById('expense-list');
     const btnSubmitExpense = document.getElementById('btn-submit-expense');
+    const btnCancelExpense = document.getElementById('btn-cancel-expense');
 
-    // Previstos
-    const previstoForm = document.getElementById('previsto-form');
-    const previstoNameInput = document.getElementById('previsto-name');
-    const previstoValueInput = document.getElementById('previsto-value');
-    const previstoListEl = document.getElementById('previsto-list');
-    const btnSubmitPrevisto = document.getElementById('btn-submit-previsto');
-
-    // Resumo Dashboard
     const resumoSaldoAnterior = document.getElementById('resumo-saldo-anterior');
     const resumoRendaRecebida = document.getElementById('resumo-renda-recebida');
-    const resumoBartender = document.getElementById('resumo-bartender');
+    const resumoAvulsa = document.getElementById('resumo-avulsa');
     const resumoAportes = document.getElementById('resumo-aportes');
+    const resumoPendenteReceber = document.getElementById('resumo-pendente-receber');
     const resumoPagas = document.getElementById('resumo-pagas');
+    const resumoContasPendentes = document.getElementById('resumo-contas-pendentes');
     const resumoDespesas = document.getElementById('resumo-despesas');
     const resumoCategorias = document.getElementById('resumo-categorias');
     const resumoPrevistos = document.getElementById('resumo-previstos');
+    const resumoComprometimentoPct = document.getElementById('resumo-comprometimento-pct');
+    const resumoComprometimentoBar = document.getElementById('resumo-comprometimento-bar');
     const sobraDisplay = document.getElementById('sobra-display');
     const projecaoDisplay = document.getElementById('projecao-display');
 
-    // FUNÇÕES UTILITÁRIAS
-    const formatCurrency = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    const getStorageKey = (base) => `anna_pessoal_${base}_${monthFilter.value}`;
-    
+    const toastEl = document.getElementById('toast');
+    const toastMsgEl = document.getElementById('toast-msg');
+    const toastUndoBtn = document.getElementById('toast-undo-btn');
+
+    // UTILITÁRIOS
+    const formatCurrency = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    const escapeHTML = (str) => String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+    // Data local real (evita erro de fuso horário UTC após 21h no Brasil)
+    const getLocalToday = () => {
+        const now = new Date();
+        const offsetMs = now.getTimezoneOffset() * 60000;
+        return new Date(now.getTime() - offsetMs).toISOString().split('T')[0];
+    };
+
+    const getLocalYearMonth = () => getLocalToday().substring(0, 7);
+
+    const getPreviousMonth = (ym) => {
+        const [year, month] = ym.split('-').map(Number);
+        const date = new Date(year, month - 2, 1);
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    };
+
+    const syncExpenseDateToMonth = () => {
+        const currentMonth = getLocalYearMonth();
+        expenseDateInput.value = monthFilter.value === currentMonth
+            ? getLocalToday()
+            : `${monthFilter.value}-01`;
+    };
+
     const parseValue = (v) => {
         if (!v) return 0;
         const numeric = v.toString().replace(/\D/g, '');
         return parseFloat(numeric) / 100 || 0;
     };
 
+    const setCurrencyInputValue = (input, valueFloat) => {
+        input.value = (Number(valueFloat) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+    };
+
     const setupCurrencyMask = (input) => {
         input.addEventListener('input', (e) => {
-            let value = e.target.value.replace(/\D/g, '');
-            if (value === "") { e.target.value = ""; return; }
-            const floatValue = parseFloat(value) / 100;
+            const digits = e.target.value.replace(/\D/g, '');
+            if (!digits) { e.target.value = ''; return; }
+            const floatValue = parseFloat(digits) / 100;
             e.target.value = floatValue.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
         });
     };
     document.querySelectorAll('.currency-input').forEach(setupCurrencyMask);
 
-    // MÁSCARA PARA INJETAR VALOR (USADO NO BOTÃO EDITAR)
-    const setCurrencyInputValue = (input, valueFloat) => {
-        input.value = valueFloat.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+    // TOAST / NOTIFICAÇÕES
+    const showToast = (msg, allowUndo = false) => {
+        clearTimeout(toastTimer);
+        toastMsgEl.textContent = msg;
+        toastUndoBtn.classList.toggle('hidden', !allowUndo);
+        toastEl.classList.remove('hidden');
+        toastEl.classList.add('flex');
+        toastTimer = setTimeout(() => {
+            toastEl.classList.add('hidden');
+            toastEl.classList.remove('flex');
+            if (allowUndo) lastDeleted = null;
+        }, allowUndo ? 6000 : 3500);
+    };
+
+    // MIGRAÇÃO AUTOMÁTICA DE DADOS ANTIGOS (anna_pessoal_ -> painel_fin_)
+    const migrateLegacyData = () => {
+        const legacyRegex = /^anna_pessoal_(rendas|bartender|aportes|contas|despesas|previstos)_(\d{4}-\d{2})$/;
+        Object.keys(localStorage).forEach(key => {
+            const match = key.match(legacyRegex);
+            if (!match) return;
+            const newBase = match[1] === 'bartender' ? 'avulsas' : match[1];
+            const month = match[2];
+            const targetKey = `${STORAGE_PREFIX}_${newBase}_${month}`;
+            if (!localStorage.getItem(targetKey)) {
+                localStorage.setItem(targetKey, localStorage.getItem(key));
+            }
+        });
     };
 
     // PERSISTÊNCIA
-    const loadData = () => {
-        const rendas = JSON.parse(localStorage.getItem(getStorageKey('rendas'))) || [];
-        const bartender = JSON.parse(localStorage.getItem(getStorageKey('bartender'))) || [];
-        const aportes = JSON.parse(localStorage.getItem(getStorageKey('aportes'))) || [];
-        const despesas = JSON.parse(localStorage.getItem(getStorageKey('despesas'))) || [];
-        const previstos = JSON.parse(localStorage.getItem(getStorageKey('previstos'))) || [];
-        const contas = JSON.parse(localStorage.getItem(getStorageKey('contas'))) || [];
-        return { rendas, bartender, aportes, contas, despesas, previstos };
+    const getStorageKey = (base, month = monthFilter.value) => `${STORAGE_PREFIX}_${base}_${month}`;
+
+    const loadMonthData = (month = monthFilter.value) => {
+        const data = {};
+        LIST_KEYS.forEach(k => {
+            try {
+                data[k] = JSON.parse(localStorage.getItem(getStorageKey(k, month))) || [];
+            } catch {
+                data[k] = [];
+            }
+        });
+        return data;
     };
 
-    // Histórico de saldo de meses anteriores
+    const saveMonthData = (data, month = monthFilter.value) => {
+        LIST_KEYS.forEach(k => {
+            localStorage.setItem(getStorageKey(k, month), JSON.stringify(data[k] || []));
+        });
+    };
+
+    const getAllStoredMonths = () => {
+        const months = new Set();
+        const regex = new RegExp(`^${STORAGE_PREFIX}_(?:${LIST_KEYS.join('|')})_(\\d{4}-\\d{2})$`);
+        Object.keys(localStorage).forEach(k => {
+            const match = k.match(regex);
+            if (match) months.add(match[1]);
+        });
+        return Array.from(months).sort();
+    };
+
+    // Saldo acumulado de meses anteriores
     const getCumulativePreviousBalance = (currentMonthStr) => {
         let balance = 0;
-        const allKeys = Object.keys(localStorage);
-        const monthKeys = new Set();
-        allKeys.forEach(k => {
-            const match = k.match(/anna_pessoal_.*_(\d{4}-\d{2})/);
-            if (match) monthKeys.add(match[1]);
-        });
-        const sortedMonths = Array.from(monthKeys).sort();
-        
-        for (const m of sortedMonths) {
+        for (const m of getAllStoredMonths()) {
             if (m >= currentMonthStr) continue;
-            const rendas = JSON.parse(localStorage.getItem(`anna_pessoal_rendas_${m}`)) || [];
-            const bartender = JSON.parse(localStorage.getItem(`anna_pessoal_bartender_${m}`)) || [];
-            const aportes = JSON.parse(localStorage.getItem(`anna_pessoal_aportes_${m}`)) || [];
-            const contas = JSON.parse(localStorage.getItem(`anna_pessoal_contas_${m}`)) || [];
-            const despesas = JSON.parse(localStorage.getItem(`anna_pessoal_despesas_${m}`)) || [];
-            const previstos = JSON.parse(localStorage.getItem(`anna_pessoal_previstos_${m}`)) || [];
-
+            const { rendas, avulsas, aportes, contas, despesas, previstos } = loadMonthData(m);
             const recRenda = rendas.filter(r => r.paid).reduce((acc, r) => acc + r.value, 0);
-            const recBartender = bartender.filter(b => b.paid).reduce((acc, b) => acc + b.value, 0);
+            const recAvulsa = avulsas.filter(b => b.paid).reduce((acc, b) => acc + b.value, 0);
             const recAportes = aportes.filter(a => a.paid).reduce((acc, a) => acc + a.value, 0);
             const pagContas = contas.filter(c => c.paid).reduce((acc, c) => acc + c.value, 0);
             const pagDespesas = despesas.reduce((acc, d) => acc + d.value, 0);
             const pagPrevistos = previstos.filter(p => p.paid).reduce((acc, p) => acc + p.value, 0);
-
-            balance += (recRenda + recBartender + recAportes) - pagContas - pagDespesas - pagPrevistos;
+            balance += (recRenda + recAvulsa + recAportes) - pagContas - pagDespesas - pagPrevistos;
         }
         return balance;
     };
 
-    const saveData = (data) => {
-        localStorage.setItem(getStorageKey('rendas'), JSON.stringify(data.rendas));
-        localStorage.setItem(getStorageKey('bartender'), JSON.stringify(data.bartender));
-        localStorage.setItem(getStorageKey('aportes'), JSON.stringify(data.aportes));
-        localStorage.setItem(getStorageKey('contas'), JSON.stringify(data.contas));
-        localStorage.setItem(getStorageKey('despesas'), JSON.stringify(data.despesas));
-        localStorage.setItem(getStorageKey('previstos'), JSON.stringify(data.previstos));
-    };
-
     // ORDENAÇÃO
     window.toggleSort = (target) => {
-        if (target === 'despesas') sorts.despesas = sorts.despesas === 'date' ? 'value' : 'date';
-        else sorts[target] = sorts[target] === 'status' ? 'value' : 'status';
+        if (target === 'despesas') {
+            sorts.despesas = sorts.despesas === 'date' ? 'value' : 'date';
+        } else {
+            sorts[target] = sorts[target] === 'status' ? 'value' : 'status';
+        }
         updateUI();
     };
 
-    // RENDERIZAÇÃO
+    // RENDERIZAÇÃO GENÉRICA DE CHECKLISTS
+    const renderChecklist = (type, items) => {
+        const cfg = CHECKLIST_CONFIG[type];
+        const listEl = document.getElementById(cfg.listId);
+        listEl.innerHTML = '';
+
+        let totalPaid = 0;
+        let totalPending = 0;
+
+        const sorted = [...items].sort((a, b) =>
+            sorts[type] === 'status'
+                ? (Number(a.paid) - Number(b.paid)) || (b.value - a.value)
+                : b.value - a.value
+        );
+
+        if (sorted.length === 0) {
+            listEl.innerHTML = `<p class="text-[11px] text-stone-400 italic text-center py-3">${cfg.emptyText}</p>`;
+        } else {
+            sorted.forEach(item => {
+                if (item.paid) totalPaid += item.value;
+                else totalPending += item.value;
+
+                const div = document.createElement('div');
+                div.className = `flex justify-between items-center gap-2 p-3 rounded-xl border text-sm ${item.paid ? cfg.paidClass : 'bg-stone-50 border-stone-100'}`;
+                div.innerHTML = `
+                    <label class="flex items-center gap-3 min-w-0 cursor-pointer flex-grow">
+                        <input type="checkbox" ${item.paid ? 'checked' : ''} onchange="toggleItem('${type}', ${item.id})" class="h-5 w-5 rounded ${cfg.checkClass} border-stone-300 shrink-0 cursor-pointer">
+                        <span class="truncate ${item.paid ? 'paid-item text-stone-400' : 'font-bold text-stone-700'}">${escapeHTML(item.name)}</span>
+                    </label>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="font-bold text-xs sm:text-sm ${item.paid ? 'text-stone-400' : 'text-stone-900'}">${formatCurrency(item.value)}</span>
+                        <div class="flex items-center gap-1 ml-1">
+                            <button type="button" onclick="editItem('${type}', ${item.id})" title="Editar" class="p-1.5 rounded-lg text-blue-500 hover:bg-blue-50 transition text-xs leading-none">✏️</button>
+                            <button type="button" onclick="deleteItem('${type}', ${item.id})" title="Remover" class="p-1.5 rounded-lg text-stone-400 hover:text-red-500 hover:bg-red-50 transition font-black text-sm leading-none">&times;</button>
+                        </div>
+                    </div>
+                `;
+                listEl.appendChild(div);
+            });
+        }
+
+        const sortBtn = document.getElementById(cfg.sortBtnId);
+        if (sortBtn) {
+            sortBtn.innerHTML = sorts[type] === 'status' ? '<span>⇅</span> Pendentes' : '<span>$</span> Valor';
+        }
+
+        return { totalPaid, totalPending };
+    };
+
+    // ATUALIZAÇÃO GERAL DA UI
     function updateUI() {
-        const { rendas, bartender, aportes, contas, despesas, previstos } = loadData();
+        const data = loadMonthData();
 
-        // --- RENDA TRANCISTA ---
-        rendaListEl.innerHTML = '';
-        let totalRendaRecebida = 0;
-        const sortedRendas = [...rendas].sort((a, b) => sorts.rendas === 'status' ? a.paid - b.paid || b.value - a.value : b.value - a.value);
-        if (sortedRendas.length === 0) {
-            rendaListEl.innerHTML = '<p class="text-[10px] text-stone-400 italic text-center py-2">Nenhuma entrada cadastrada.</p>';
-        } else {
-            sortedRendas.forEach(r => {
-                if (r.paid) totalRendaRecebida += r.value;
-                const div = document.createElement('div');
-                div.className = `flex justify-between items-center p-3 rounded-xl border text-sm ${r.paid ? 'bg-green-50/50 border-green-100 opacity-60' : 'bg-stone-50 border-stone-100'}`;
-                div.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <input type="checkbox" ${r.paid ? 'checked' : ''} onchange="toggleRenda(${r.id})" class="h-5 w-5 rounded text-green-500 focus:ring-green-500 border-stone-300">
-                        <span class="${r.paid ? 'paid-item text-stone-400' : 'font-bold text-stone-700'}">${r.name}</span>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <span class="font-bold ${r.paid ? 'text-stone-400' : 'text-stone-900'}">${formatCurrency(r.value)}</span>
-                        <div class="flex flex-col items-center ml-2">
-                            <button onclick="editRenda(${r.id})" class="text-blue-400 hover:text-blue-600 text-xs mb-1">✏️</button>
-                            <button onclick="deleteRenda(${r.id})" class="text-stone-300 hover:text-red-500 font-black">&times;</button>
-                        </div>
-                    </div>
-                `;
-                rendaListEl.appendChild(div);
-            });
-        }
-
-        // --- RENDA BARTENDER ---
-        bartenderListEl.innerHTML = '';
-        let totalBartenderRecebido = 0;
-        const sortedBartender = [...bartender].sort((a, b) => sorts.bartender === 'status' ? a.paid - b.paid || b.value - a.value : b.value - a.value);
-        if (sortedBartender.length === 0) {
-            bartenderListEl.innerHTML = '<p class="text-[10px] text-stone-400 italic text-center py-2">Nenhuma diária registrada.</p>';
-        } else {
-            sortedBartender.forEach(b => {
-                if (b.paid) totalBartenderRecebido += b.value;
-                const div = document.createElement('div');
-                div.className = `flex justify-between items-center p-3 rounded-xl border text-sm ${b.paid ? 'bg-emerald-50/50 border-emerald-100 opacity-60' : 'bg-stone-50 border-stone-100'}`;
-                div.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <input type="checkbox" ${b.paid ? 'checked' : ''} onchange="toggleBartender(${b.id})" class="h-5 w-5 rounded text-emerald-500 focus:ring-emerald-500 border-stone-300">
-                        <span class="${b.paid ? 'paid-item text-stone-400' : 'font-bold text-stone-700'}">${b.name}</span>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <span class="font-bold ${b.paid ? 'text-stone-400' : 'text-stone-900'}">${formatCurrency(b.value)}</span>
-                        <div class="flex flex-col items-center ml-2">
-                            <button onclick="editBartender(${b.id})" class="text-blue-400 hover:text-blue-600 text-xs mb-1">✏️</button>
-                            <button onclick="deleteBartender(${b.id})" class="text-stone-300 hover:text-red-500 font-black">&times;</button>
-                        </div>
-                    </div>
-                `;
-                bartenderListEl.appendChild(div);
-            });
-        }
-
-        // --- APORTES (A Receber) ---
-        aporteListEl.innerHTML = '';
-        let totalAportesPagos = 0;
-        const sortedAportes = [...aportes].sort((a, b) => sorts.aportes === 'status' ? a.paid - b.paid || b.value - a.value : b.value - a.value);
-        if (sortedAportes.length === 0) {
-            aporteListEl.innerHTML = '<p class="text-[10px] text-stone-400 italic text-center py-2">Ninguém devendo no momento.</p>';
-        } else {
-            sortedAportes.forEach(a => {
-                if (a.paid) totalAportesPagos += a.value;
-                const div = document.createElement('div');
-                div.className = `flex justify-between items-center text-xs p-3 rounded-xl border ${a.paid ? 'bg-teal-50/50 border-teal-100 opacity-60' : 'bg-stone-50 border-stone-200'}`;
-                div.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <input type="checkbox" ${a.paid ? 'checked' : ''} onchange="toggleAporte(${a.id})" class="h-5 w-5 rounded text-teal-600 focus:ring-teal-500 border-stone-300">
-                        <div class="${a.paid ? 'paid-item' : 'text-stone-700 font-bold'}"><p class="text-[11px]">${a.name}</p></div>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <p class="text-[12px] font-black ${a.paid ? 'text-teal-600' : 'text-stone-900'}">${formatCurrency(a.value)}</p>
-                        <div class="flex flex-col items-center ml-1">
-                            <button onclick="editAporte(${a.id})" class="text-blue-400 hover:text-blue-600 text-xs mb-1">✏️</button>
-                            <button onclick="deleteAporte(${a.id})" class="text-stone-300 hover:text-red-500 text-lg">&times;</button>
-                        </div>
-                    </div>
-                `;
-                aporteListEl.appendChild(div);
-            });
-        }
+        const resRendas = renderChecklist('rendas', data.rendas);
+        const resAvulsas = renderChecklist('avulsas', data.avulsas);
+        const resAportes = renderChecklist('aportes', data.aportes);
+        const resContas = renderChecklist('contas', data.contas);
+        const resPrevistos = renderChecklist('previstos', data.previstos);
 
         // --- DESPESAS VARIÁVEIS ---
         expenseListEl.innerHTML = '';
         let totalDespesas = 0;
-        let totaisPorCategoria = {};
+        const totaisPorCategoria = {};
 
-        const sortedDespesas = [...despesas].sort((a, b) => {
+        const sortedDespesas = [...data.despesas].sort((a, b) => {
             if (sorts.despesas === 'value') return b.value - a.value;
-            // Ordenação por Data Decrescente e, se for na mesma data, ID (Hora de Inserção) Decrescente
             const dateDiff = new Date(b.date) - new Date(a.date);
-            if (dateDiff !== 0) return dateDiff;
-            return b.id - a.id; 
+            return dateDiff !== 0 ? dateDiff : b.id - a.id;
         });
 
         if (sortedDespesas.length === 0) {
@@ -573,27 +685,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 const cat = d.category || '⚙️ Outros';
                 totaisPorCategoria[cat] = (totaisPorCategoria[cat] || 0) + d.value;
 
-                const emoji = cat.split(' ')[0] || '🛒';
-                const catName = cat.substring(emoji.length).trim() || cat;
+                const parts = cat.split(' ');
+                const emoji = parts[0] || '🛒';
+                const catName = parts.slice(1).join(' ') || cat;
                 const timeString = new Date(d.id).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                const dateFormatted = d.date ? new Date(d.date + 'T12:00:00').toLocaleDateString('pt-BR') : '--/--/----';
 
                 const item = document.createElement('div');
-                item.className = 'group flex justify-between items-center bg-stone-50 p-3 rounded-xl border border-stone-100 hover:border-orange-200 transition';
+                item.className = 'group flex justify-between items-center gap-2 bg-stone-50 p-3 rounded-xl border border-stone-100 hover:border-orange-200 transition';
                 item.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-sm border border-stone-100">${emoji}</div>
-                        <div>
-                            <p class="font-bold text-stone-700 text-sm">${d.desc}</p>
-                            <p class="text-[9px] font-black uppercase tracking-wider text-stone-400">
-                                ${new Date(d.date + 'T12:00:00').toLocaleDateString('pt-BR')} ${timeString} • ${catName}
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-sm border border-stone-100 shrink-0">${escapeHTML(emoji)}</div>
+                        <div class="min-w-0">
+                            <p class="font-bold text-stone-700 text-sm truncate">${escapeHTML(d.desc)}</p>
+                            <p class="text-[9px] font-bold uppercase tracking-wider text-stone-400">
+                                ${dateFormatted} ${timeString} • ${escapeHTML(catName)}
                             </p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-3">
-                        <span class="font-black text-orange-600">${formatCurrency(d.value)}</span>
-                        <div class="flex flex-col items-center ml-2">
-                            <button onclick="editExpense(${d.id})" class="text-blue-400 hover:text-blue-600 text-xs mb-1">✏️</button>
-                            <button onclick="deleteExpense(${d.id})" class="text-stone-300 group-hover:text-red-400 font-black">&times;</button>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="font-black text-orange-600 text-xs sm:text-sm">${formatCurrency(d.value)}</span>
+                        <div class="flex items-center gap-1 ml-1">
+                            <button type="button" onclick="editExpense(${d.id})" title="Editar" class="p-1.5 rounded-lg text-blue-500 hover:bg-blue-50 transition text-xs leading-none">✏️</button>
+                            <button type="button" onclick="deleteExpense(${d.id})" title="Remover" class="p-1.5 rounded-lg text-stone-400 hover:text-red-500 hover:bg-red-50 transition font-black text-sm leading-none">&times;</button>
                         </div>
                     </div>
                 `;
@@ -601,376 +715,427 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // --- CONTAS FIXAS ---
-        billListEl.innerHTML = '';
-        let totalContasPagasValor = 0;
-        const sortedContas = [...contas].sort((a, b) => sorts.contas === 'status' ? a.paid - b.paid || b.value - a.value : b.value - a.value);
-        if (sortedContas.length === 0) {
-            billListEl.innerHTML = '<p class="text-[10px] text-stone-400 italic text-center py-2">Nenhuma conta cadastrada.</p>';
-        } else {
-            sortedContas.forEach(c => {
-                if (c.paid) totalContasPagasValor += c.value;
-                const div = document.createElement('div');
-                div.className = `flex justify-between items-center p-3 rounded-xl border text-sm ${c.paid ? 'bg-rose-50/50 border-rose-100 opacity-60' : 'bg-stone-50 border-stone-100'}`;
-                div.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <input type="checkbox" ${c.paid ? 'checked' : ''} onchange="toggleBill(${c.id})" class="h-5 w-5 rounded text-rose-500 focus:ring-rose-500 border-stone-300">
-                        <span class="${c.paid ? 'paid-item text-stone-400' : 'font-bold text-stone-700'}">${c.name}</span>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <span class="font-bold ${c.paid ? 'text-stone-400' : 'text-stone-900'}">${formatCurrency(c.value)}</span>
-                        <div class="flex flex-col items-center ml-2">
-                            <button onclick="editBill(${c.id})" class="text-blue-400 hover:text-blue-600 text-xs mb-1">✏️</button>
-                            <button onclick="deleteBill(${c.id})" class="text-stone-300 hover:text-red-500 font-black">&times;</button>
-                        </div>
-                    </div>
-                `;
-                billListEl.appendChild(div);
-            });
-        }
-
-        // --- PREVISTOS ---
-        previstoListEl.innerHTML = '';
-        let totalPrevistosPendentes = 0;
-        let totalPrevistosPagos = 0;
-        const sortedPrevistos = [...previstos].sort((a,b) => a.paid - b.paid || b.value - a.value);
-        if (sortedPrevistos.length === 0) {
-            previstoListEl.innerHTML = '<p class="text-[10px] text-stone-400 italic text-center py-2">Nenhuma previsão de gasto.</p>';
-        } else {
-            sortedPrevistos.forEach(p => {
-                if (!p.paid) totalPrevistosPendentes += p.value;
-                else totalPrevistosPagos += p.value;
-                const div = document.createElement('div');
-                div.className = `flex justify-between items-center p-3 rounded-xl border text-sm ${p.paid ? 'bg-amber-50/50 border-amber-100 opacity-60' : 'bg-stone-50 border-stone-100'}`;
-                div.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <input type="checkbox" ${p.paid ? 'checked' : ''} onchange="togglePrevisto(${p.id})" class="h-5 w-5 rounded text-amber-500 focus:ring-amber-500 border-stone-300">
-                        <span class="${p.paid ? 'paid-item text-stone-400' : 'font-bold text-stone-700'}">${p.name}</span>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <span class="font-bold ${p.paid ? 'text-stone-400' : 'text-stone-900'}">${formatCurrency(p.value)}</span>
-                        <div class="flex flex-col items-center ml-2">
-                            <button onclick="editPrevisto(${p.id})" class="text-blue-400 hover:text-blue-600 text-xs mb-1">✏️</button>
-                            <button onclick="deletePrevisto(${p.id})" class="text-stone-300 hover:text-red-500 font-black">&times;</button>
-                        </div>
-                    </div>
-                `;
-                previstoListEl.appendChild(div);
-            });
-        }
+        document.getElementById('btn-sort-despesas').innerHTML =
+            sorts.despesas === 'date' ? '<span>📅</span> Data/Hora' : '<span>$</span> Valor';
 
         // --- DASHBOARD DE RESULTADOS ---
         const saldoAnterior = getCumulativePreviousBalance(monthFilter.value);
         resumoSaldoAnterior.textContent = formatCurrency(saldoAnterior);
-        resumoSaldoAnterior.className = `font-black ${saldoAnterior >= 0 ? 'text-green-300' : 'text-red-400'}`;
+        resumoSaldoAnterior.className = `font-black text-sm ${saldoAnterior >= 0 ? 'text-green-300' : 'text-red-400'}`;
 
-        resumoRendaRecebida.textContent = formatCurrency(totalRendaRecebida);
-        resumoBartender.textContent = formatCurrency(totalBartenderRecebido);
-        resumoAportes.textContent = formatCurrency(totalAportesPagos);
-        resumoPagas.textContent = formatCurrency(totalContasPagasValor);
+        const totalPendenteReceber = resRendas.totalPending + resAvulsas.totalPending + resAportes.totalPending;
+
+        resumoRendaRecebida.textContent = formatCurrency(resRendas.totalPaid);
+        resumoAvulsa.textContent = formatCurrency(resAvulsas.totalPaid);
+        resumoAportes.textContent = formatCurrency(resAportes.totalPaid);
+        resumoPendenteReceber.textContent = formatCurrency(totalPendenteReceber);
+        resumoPagas.textContent = formatCurrency(resContas.totalPaid);
+        resumoContasPendentes.textContent = formatCurrency(resContas.totalPending);
         resumoDespesas.textContent = formatCurrency(totalDespesas);
-        resumoPrevistos.textContent = formatCurrency(totalPrevistosPendentes);
+        resumoPrevistos.textContent = formatCurrency(resPrevistos.totalPending);
 
-        // Renderiza sub-lista de categorias
+        // Sub-lista de categorias
         resumoCategorias.innerHTML = '';
         Object.entries(totaisPorCategoria)
             .sort(([, a], [, b]) => b - a)
             .forEach(([cat, valor]) => {
-                const emoji = cat.split(' ')[0] || '';
-                const catName = cat.substring(emoji.length).trim() || cat;
+                const parts = cat.split(' ');
+                const catName = parts.slice(1).join(' ') || cat;
                 const div = document.createElement('div');
-                div.className = "flex justify-between items-center text-[10px]";
+                div.className = 'flex justify-between items-center text-[10px]';
                 div.innerHTML = `
-                    <span class="text-stone-400">${catName}</span>
+                    <span class="text-stone-400">${escapeHTML(catName)}</span>
                     <span class="font-bold text-orange-300">${formatCurrency(valor)}</span>
                 `;
                 resumoCategorias.appendChild(div);
             });
 
-        const totalEntrou = totalRendaRecebida + totalBartenderRecebido + totalAportesPagos;
-        const totalSaiu = totalContasPagasValor + totalDespesas + totalPrevistosPagos;
+        const totalEntrou = resRendas.totalPaid + resAvulsas.totalPaid + resAportes.totalPaid;
+        const totalSaiu = resContas.totalPaid + totalDespesas + resPrevistos.totalPaid;
 
+        // Barra de comprometimento da renda do mês
+        const pctRaw = totalEntrou > 0 ? (totalSaiu / totalEntrou) * 100 : (totalSaiu > 0 ? 100 : 0);
+        const pctDisplay = Math.round(pctRaw);
+        const pctWidth = Math.min(100, Math.max(0, pctRaw));
+
+        let barColor = 'bg-emerald-400';
+        let txtColor = 'text-emerald-400';
+        if (pctRaw >= 90) {
+            barColor = 'bg-rose-500';
+            txtColor = 'text-rose-400';
+        } else if (pctRaw >= 70) {
+            barColor = 'bg-amber-400';
+            txtColor = 'text-amber-300';
+        }
+
+        resumoComprometimentoPct.textContent = totalEntrou === 0 && totalSaiu > 0 ? 'Sem entradas' : `${pctDisplay}%`;
+        resumoComprometimentoPct.className = `font-black ${txtColor}`;
+        resumoComprometimentoBar.className = `h-full rounded-full transition-all duration-500 ${barColor}`;
+        resumoComprometimentoBar.style.width = `${pctWidth}%`;
+
+        // Sobra real e Projeção
         const sobraRealMes = totalEntrou - totalSaiu;
         const sobraRealTotal = sobraRealMes + saldoAnterior;
-        
+        const projecaoFinal = sobraRealTotal - resPrevistos.totalPending;
+
         sobraDisplay.textContent = formatCurrency(sobraRealTotal);
         sobraDisplay.classList.remove('text-white', 'text-red-400');
         sobraDisplay.classList.add(sobraRealTotal >= 0 ? 'text-white' : 'text-red-400');
-        
-        const projecaoFinal = sobraRealTotal - totalPrevistosPendentes;
+
         projecaoDisplay.textContent = formatCurrency(projecaoFinal);
         projecaoDisplay.classList.remove('text-white', 'text-red-400');
         projecaoDisplay.classList.add(projecaoFinal >= 0 ? 'text-white' : 'text-red-400');
-
-        // Textos dos botões de ordenação
-        document.getElementById('btn-sort-rendas').innerHTML = sorts.rendas === 'status' ? '<span>P</span> Pendentes' : '<span>$</span> Valor';
-        document.getElementById('btn-sort-bartender').innerHTML = sorts.bartender === 'status' ? '<span>P</span> Pendentes' : '<span>$</span> Valor';
-        document.getElementById('btn-sort-aportes').innerHTML = sorts.aportes === 'status' ? '<span>P</span> Pendentes' : '<span>$</span> Valor';
-        document.getElementById('btn-sort-contas').innerHTML = sorts.contas === 'status' ? '<span>P</span> Pendentes' : '<span>$</span> Valor';
-        document.getElementById('btn-sort-despesas').innerHTML = sorts.despesas === 'date' ? '<span>📅</span> Data/Hora' : '<span>$</span> Valor';
     }
 
-    // --- FUNÇÕES DE SUBMIT E EDIÇÃO ---
+    // --- CRUD GENÉRICO DOS CHECKLISTS ---
+    Object.keys(CHECKLIST_CONFIG).forEach(type => {
+        const cfg = CHECKLIST_CONFIG[type];
+        const form = document.getElementById(cfg.formId);
+        const nameInput = document.getElementById(cfg.nameId);
+        const valueInput = document.getElementById(cfg.valueId);
 
-    // Função Genérica para Resetar Botão de Edição
-    const resetEditButton = (btnId, defaultText, colorClass) => {
-        const btn = document.getElementById(btnId);
-        btn.textContent = defaultText;
-        btn.className = `w-full ${colorClass} text-white font-black py-2 px-6 rounded-xl transition mt-2 lg:mt-0 lg:w-auto`;
-    };
-
-    // Renda Trancista
-    rendaForm.onsubmit = (e) => {
-        e.preventDefault();
-        const data = loadData();
-        if (editing.rendas) {
-            const index = data.rendas.findIndex(x => x.id === editing.rendas);
-            if (index > -1) {
-                data.rendas[index].name = rendaNameInput.value;
-                data.rendas[index].value = parseValue(rendaValueInput.value);
+        form.onsubmit = (e) => {
+            e.preventDefault();
+            const val = parseValue(valueInput.value);
+            if (val <= 0) {
+                showToast('Informe um valor maior que zero.');
+                valueInput.focus();
+                return;
             }
-            editing.rendas = null;
-            resetEditButton('btn-submit-renda', '+', 'bg-green-600 hover:bg-green-700');
-        } else {
-            data.rendas.push({ id: Date.now(), name: rendaNameInput.value, value: parseValue(rendaValueInput.value), paid: false });
-        }
-        saveData(data);
-        rendaForm.reset();
-        updateUI();
-    };
-
-    window.editRenda = (id) => {
-        const data = loadData();
-        const item = data.rendas.find(x => x.id === id);
-        if (item) {
-            rendaNameInput.value = item.name;
-            setCurrencyInputValue(rendaValueInput, item.value);
-            editing.rendas = id;
-            const btn = document.getElementById('btn-submit-renda');
-            btn.textContent = 'Salvar';
-            btn.className = 'bg-blue-500 hover:bg-blue-600 text-white font-black py-2 px-6 rounded-xl transition';
-            rendaNameInput.focus();
-        }
-    };
-    window.toggleRenda = (id) => { const d=loadData(); const x=d.rendas.find(i=>i.id===id); if(x) x.paid=!x.paid; saveData(d); updateUI(); };
-    window.deleteRenda = (id) => { const d=loadData(); d.rendas=d.rendas.filter(i=>i.id!==id); saveData(d); updateUI(); };
-
-    // Renda Bartender
-    bartenderForm.onsubmit = (e) => {
-        e.preventDefault();
-        const data = loadData();
-        if (editing.bartender) {
-            const index = data.bartender.findIndex(x => x.id === editing.bartender);
-            if (index > -1) {
-                data.bartender[index].name = bartenderNameInput.value;
-                data.bartender[index].value = parseValue(bartenderValueInput.value);
+            const data = loadMonthData();
+            if (editing[type]) {
+                const idx = data[type].findIndex(x => x.id === editing[type]);
+                if (idx > -1) {
+                    data[type][idx].name = nameInput.value.trim();
+                    data[type][idx].value = val;
+                }
+                saveMonthData(data);
+                cancelEdit(type);
+                showToast('Item atualizado!');
+            } else {
+                data[type].push({
+                    id: Date.now(),
+                    name: nameInput.value.trim(),
+                    value: val,
+                    paid: false
+                });
+                saveMonthData(data);
+                form.reset();
             }
-            editing.bartender = null;
-            resetEditButton('btn-submit-bartender', '+', 'bg-emerald-500 hover:bg-emerald-600');
-        } else {
-            data.bartender.push({ id: Date.now(), name: bartenderNameInput.value, value: parseValue(bartenderValueInput.value), paid: false });
-        }
-        saveData(data);
-        bartenderForm.reset();
-        updateUI();
+            updateUI();
+        };
+    });
+
+    window.editItem = (type, id) => {
+        const cfg = CHECKLIST_CONFIG[type];
+        const data = loadMonthData();
+        const item = data[type].find(x => x.id === id);
+        if (!item) return;
+
+        const nameInput = document.getElementById(cfg.nameId);
+        const valueInput = document.getElementById(cfg.valueId);
+        const submitBtn = document.getElementById(cfg.submitBtnId);
+        const cancelBtn = document.getElementById(cfg.cancelBtnId);
+
+        nameInput.value = item.name;
+        setCurrencyInputValue(valueInput, item.value);
+        editing[type] = id;
+
+        submitBtn.textContent = 'Salvar';
+        submitBtn.className = 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-xl transition shrink-0 text-xs';
+        cancelBtn.classList.remove('hidden');
+        nameInput.focus();
     };
 
-    window.editBartender = (id) => {
-        const data = loadData();
-        const item = data.bartender.find(x => x.id === id);
+    window.cancelEdit = (type) => {
+        const cfg = CHECKLIST_CONFIG[type];
+        editing[type] = null;
+        document.getElementById(cfg.formId).reset();
+        const submitBtn = document.getElementById(cfg.submitBtnId);
+        submitBtn.textContent = '+';
+        submitBtn.className = cfg.defaultBtnClass;
+        document.getElementById(cfg.cancelBtnId).classList.add('hidden');
+    };
+
+    window.toggleItem = (type, id) => {
+        const data = loadMonthData();
+        const item = data[type].find(x => x.id === id);
         if (item) {
-            bartenderNameInput.value = item.name;
-            setCurrencyInputValue(bartenderValueInput, item.value);
-            editing.bartender = id;
-            const btn = document.getElementById('btn-submit-bartender');
-            btn.textContent = 'Salvar';
-            btn.className = 'bg-blue-500 hover:bg-blue-600 text-white font-black py-2 px-6 rounded-xl transition';
-            bartenderNameInput.focus();
+            item.paid = !item.paid;
+            saveMonthData(data);
+            updateUI();
         }
     };
-    window.toggleBartender = (id) => { const d=loadData(); const x=d.bartender.find(i=>i.id===id); if(x) x.paid=!x.paid; saveData(d); updateUI(); };
-    window.deleteBartender = (id) => { const d=loadData(); d.bartender=d.bartender.filter(i=>i.id!==id); saveData(d); updateUI(); };
 
-    // Aportes (A Receber)
-    aporteForm.onsubmit = (e) => {
-        e.preventDefault();
-        const data = loadData();
-        if (editing.aportes) {
-            const index = data.aportes.findIndex(x => x.id === editing.aportes);
-            if (index > -1) {
-                data.aportes[index].name = aporteNameInput.value;
-                data.aportes[index].value = parseValue(aporteValueInput.value);
-            }
-            editing.aportes = null;
-            resetEditButton('btn-submit-aporte', '+', 'bg-teal-600 hover:bg-teal-700');
-        } else {
-            data.aportes.push({ id: Date.now(), name: aporteNameInput.value, value: parseValue(aporteValueInput.value), paid: false });
-        }
-        saveData(data);
-        aporteForm.reset();
+    window.deleteItem = (type, id) => {
+        const month = monthFilter.value;
+        const data = loadMonthData(month);
+        const idx = data[type].findIndex(x => x.id === id);
+        if (idx === -1) return;
+
+        const [removed] = data[type].splice(idx, 1);
+        if (editing[type] === id) cancelEdit(type);
+        saveMonthData(data, month);
         updateUI();
+
+        lastDeleted = { month, listKey: type, item: removed, index: idx };
+        showToast(`"${removed.name}" removido.`, true);
     };
 
-    window.editAporte = (id) => {
-        const data = loadData();
-        const item = data.aportes.find(x => x.id === id);
-        if (item) {
-            aporteNameInput.value = item.name;
-            setCurrencyInputValue(aporteValueInput, item.value);
-            editing.aportes = id;
-            const btn = document.getElementById('btn-submit-aporte');
-            btn.textContent = 'Salvar';
-            btn.className = 'bg-blue-500 hover:bg-blue-600 text-white font-black py-2 px-6 rounded-xl transition';
-            aporteNameInput.focus();
-        }
-    };
-    window.toggleAporte = (id) => { const d=loadData(); const x=d.aportes.find(i=>i.id===id); if(x) x.paid=!x.paid; saveData(d); updateUI(); };
-    window.deleteAporte = (id) => { const d=loadData(); d.aportes=d.aportes.filter(i=>i.id!==id); saveData(d); updateUI(); };
-
-    // Contas Fixas
-    billForm.onsubmit = (e) => {
-        e.preventDefault();
-        const data = loadData();
-        if (editing.contas) {
-            const index = data.contas.findIndex(x => x.id === editing.contas);
-            if (index > -1) {
-                data.contas[index].name = billNameInput.value;
-                data.contas[index].value = parseValue(billValueInput.value);
-            }
-            editing.contas = null;
-            resetEditButton('btn-submit-bill', '+', 'bg-rose-500 hover:bg-rose-600');
-        } else {
-            data.contas.push({ id: Date.now(), name: billNameInput.value, value: parseValue(billValueInput.value), paid: false });
-        }
-        saveData(data);
-        billForm.reset();
-        updateUI();
-    };
-
-    window.editBill = (id) => {
-        const data = loadData();
-        const item = data.contas.find(x => x.id === id);
-        if (item) {
-            billNameInput.value = item.name;
-            setCurrencyInputValue(billValueInput, item.value);
-            editing.contas = id;
-            const btn = document.getElementById('btn-submit-bill');
-            btn.textContent = 'Salvar';
-            btn.className = 'bg-blue-500 hover:bg-blue-600 text-white font-black py-2 px-6 rounded-xl transition';
-            billNameInput.focus();
-        }
-    };
-    window.toggleBill = (id) => { const d=loadData(); const x=d.contas.find(i=>i.id===id); if(x) x.paid=!x.paid; saveData(d); updateUI(); };
-    window.deleteBill = (id) => { const d=loadData(); d.contas=d.contas.filter(i=>i.id!==id); saveData(d); updateUI(); };
-
-    // Despesas Variáveis
+    // --- CRUD DESPESAS VARIÁVEIS ---
     expenseForm.onsubmit = (e) => {
         e.preventDefault();
-        const data = loadData();
+        const val = parseValue(expenseValueInput.value);
+        if (val <= 0) {
+            showToast('Informe um valor maior que zero.');
+            expenseValueInput.focus();
+            return;
+        }
+        const data = loadMonthData();
         if (editing.despesas) {
-            const index = data.despesas.findIndex(x => x.id === editing.despesas);
-            if (index > -1) {
-                data.despesas[index].desc = expenseDescInput.value;
-                data.despesas[index].category = expenseCategoryInput.value;
-                data.despesas[index].value = parseValue(expenseValueInput.value);
-                data.despesas[index].date = expenseDateInput.value;
+            const idx = data.despesas.findIndex(x => x.id === editing.despesas);
+            if (idx > -1) {
+                data.despesas[idx].desc = expenseDescInput.value.trim();
+                data.despesas[idx].category = expenseCategoryInput.value;
+                data.despesas[idx].value = val;
+                data.despesas[idx].date = expenseDateInput.value;
             }
-            editing.despesas = null;
-            resetEditButton('btn-submit-expense', 'Registrar no Caixa', 'w-full bg-orange-500 hover:bg-orange-600 shadow-md shadow-orange-200');
+            saveMonthData(data);
+            cancelExpenseEdit();
+            showToast('Despesa atualizada!');
         } else {
             data.despesas.push({
                 id: Date.now(),
-                desc: expenseDescInput.value,
+                desc: expenseDescInput.value.trim(),
                 category: expenseCategoryInput.value,
-                value: parseValue(expenseValueInput.value),
+                value: val,
                 date: expenseDateInput.value
             });
+            saveMonthData(data);
+            expenseForm.reset();
+            syncExpenseDateToMonth();
         }
-        saveData(data);
-        expenseForm.reset();
-        expenseDateInput.value = new Date().toISOString().split('T')[0];
         updateUI();
     };
 
     window.editExpense = (id) => {
-        const data = loadData();
+        const data = loadMonthData();
         const item = data.despesas.find(x => x.id === id);
-        if (item) {
-            expenseDescInput.value = item.desc;
-            expenseCategoryInput.value = item.category || "";
-            setCurrencyInputValue(expenseValueInput, item.value);
-            expenseDateInput.value = item.date;
-            editing.despesas = id;
-            
-            const btn = document.getElementById('btn-submit-expense');
-            btn.textContent = 'Salvar Edição';
-            btn.className = 'w-full bg-blue-500 text-white font-black py-3 px-4 rounded-xl hover:bg-blue-600 transition shadow-md shadow-blue-200';
-            expenseForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            expenseDescInput.focus();
-        }
-    };
-    window.deleteExpense = (id) => { const d=loadData(); d.despesas=d.despesas.filter(i=>i.id!==id); saveData(d); updateUI(); };
+        if (!item) return;
 
-    // Previstos
-    previstoForm.onsubmit = (e) => {
-        e.preventDefault();
-        const data = loadData();
-        if (editing.previstos) {
-            const index = data.previstos.findIndex(x => x.id === editing.previstos);
-            if (index > -1) {
-                data.previstos[index].name = previstoNameInput.value;
-                data.previstos[index].value = parseValue(previstoValueInput.value);
-            }
-            editing.previstos = null;
-            resetEditButton('btn-submit-previsto', '+', 'bg-amber-500 hover:bg-amber-600');
-        } else {
-            data.previstos.push({ id: Date.now(), name: previstoNameInput.value, value: parseValue(previstoValueInput.value), paid: false });
-        }
-        saveData(data);
-        previstoForm.reset();
+        expenseDescInput.value = item.desc;
+        expenseCategoryInput.value = item.category || '';
+        setCurrencyInputValue(expenseValueInput, item.value);
+        expenseDateInput.value = item.date;
+        editing.despesas = id;
+
+        btnSubmitExpense.textContent = 'Salvar Edição';
+        btnSubmitExpense.className = 'w-full bg-blue-600 text-white font-black py-3 px-4 rounded-xl hover:bg-blue-700 transition shadow-md shadow-blue-200';
+        btnCancelExpense.classList.remove('hidden');
+        expenseForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        expenseDescInput.focus();
+    };
+
+    window.cancelExpenseEdit = () => {
+        editing.despesas = null;
+        expenseForm.reset();
+        syncExpenseDateToMonth();
+        btnSubmitExpense.textContent = 'Registrar no Caixa';
+        btnSubmitExpense.className = EXPENSE_DEFAULT_BTN_CLASS;
+        btnCancelExpense.classList.add('hidden');
+    };
+
+    window.deleteExpense = (id) => {
+        const month = monthFilter.value;
+        const data = loadMonthData(month);
+        const idx = data.despesas.findIndex(x => x.id === id);
+        if (idx === -1) return;
+
+        const [removed] = data.despesas.splice(idx, 1);
+        if (editing.despesas === id) cancelExpenseEdit();
+        saveMonthData(data, month);
         updateUI();
+
+        lastDeleted = { month, listKey: 'despesas', item: removed, index: idx };
+        showToast(`"${removed.desc}" removido.`, true);
     };
 
-    window.editPrevisto = (id) => {
-        const data = loadData();
-        const item = data.previstos.find(x => x.id === id);
-        if (item) {
-            previstoNameInput.value = item.name;
-            setCurrencyInputValue(previstoValueInput, item.value);
-            editing.previstos = id;
-            const btn = document.getElementById('btn-submit-previsto');
-            btn.textContent = 'Salvar';
-            btn.className = 'bg-blue-500 hover:bg-blue-600 text-white font-black py-2 px-6 rounded-xl transition';
-            previstoNameInput.focus();
+    // DESFAZER EXCLUSÃO
+    window.undoDelete = () => {
+        if (!lastDeleted) return;
+        const { month, listKey, item, index } = lastDeleted;
+        const data = loadMonthData(month);
+        data[listKey].splice(Math.min(index, data[listKey].length), 0, item);
+        saveMonthData(data, month);
+        lastDeleted = null;
+        updateUI();
+        showToast('Item restaurado!');
+    };
+
+    // RESETAR TODAS AS EDIÇÕES (AO TROCAR DE MÊS)
+    const cancelAllEdits = () => {
+        Object.keys(CHECKLIST_CONFIG).forEach(type => {
+            if (editing[type]) cancelEdit(type);
+        });
+        if (editing.despesas) cancelExpenseEdit();
+    };
+
+    // COPIAR CONTAS FIXAS DO MÊS ANTERIOR
+    window.copyPrevMonthBills = () => {
+        const prevMonth = getPreviousMonth(monthFilter.value);
+        const prevData = loadMonthData(prevMonth);
+
+        if (!prevData.contas || prevData.contas.length === 0) {
+            showToast(`Nenhuma conta fixa encontrada em ${prevMonth}.`);
+            return;
+        }
+
+        const currentData = loadMonthData();
+        const existingKeys = new Set(
+            currentData.contas.map(c => `${c.name.trim().toLowerCase()}|${c.value}`)
+        );
+
+        let added = 0;
+        const baseId = Date.now();
+        prevData.contas.forEach((bill, idx) => {
+            const sig = `${bill.name.trim().toLowerCase()}|${bill.value}`;
+            if (!existingKeys.has(sig)) {
+                currentData.contas.push({
+                    id: baseId + idx,
+                    name: bill.name,
+                    value: bill.value,
+                    paid: false
+                });
+                added++;
+            }
+        });
+
+        if (added === 0) {
+            showToast('Todas as contas do mês anterior já estão neste mês.');
+            return;
+        }
+
+        saveMonthData(currentData);
+        updateUI();
+        showToast(`${added} conta(s) importada(s) de ${prevMonth}!`);
+    };
+
+    // --- CALCULADORA SEGURA (SEM eval() E SEM CONFLITO COM INPUTS) ---
+    let calcExpression = '0';
+    const calcDisplay = document.getElementById('calc-display');
+    const calcWidget = document.getElementById('calc-widget');
+
+    const evaluateExpression = (expr) => {
+        const sanitized = expr.replace(/,/g, '.').replace(/\s+/g, '');
+        if (!/^[0-9+\-*/.]+$/.test(sanitized)) throw new Error('Expressão inválida');
+
+        const tokens = [];
+        let i = 0;
+        while (i < sanitized.length) {
+            const ch = sanitized[i];
+            const isUnaryMinus = ch === '-' && (tokens.length === 0 || ['+', '-', '*', '/'].includes(tokens[tokens.length - 1]));
+            if (/[0-9.]/.test(ch) || isUnaryMinus) {
+                let numStr = ch;
+                i++;
+                while (i < sanitized.length && /[0-9.]/.test(sanitized[i])) {
+                    numStr += sanitized[i++];
+                }
+                if ((numStr.match(/\./g) || []).length > 1) throw new Error('Número inválido');
+                const num = parseFloat(numStr);
+                if (Number.isNaN(num)) throw new Error('NaN');
+                tokens.push(num);
+            } else if (['+', '-', '*', '/'].includes(ch)) {
+                tokens.push(ch);
+                i++;
+            } else {
+                throw new Error('Token inválido');
+            }
+        }
+
+        if (tokens.length === 0 || typeof tokens[tokens.length - 1] !== 'number') {
+            throw new Error('Incompleta');
+        }
+
+        // Multiplicação e Divisão primeiro
+        const pass1 = [tokens[0]];
+        for (let j = 1; j < tokens.length; j += 2) {
+            const op = tokens[j];
+            const next = tokens[j + 1];
+            if (op === '*' || op === '/') {
+                const prev = pass1.pop();
+                if (op === '/' && next === 0) throw new Error('Divisão por zero');
+                pass1.push(op === '*' ? prev * next : prev / next);
+            } else {
+                pass1.push(op, next);
+            }
+        }
+
+        // Soma e Subtração
+        let result = pass1[0];
+        for (let j = 1; j < pass1.length; j += 2) {
+            const op = pass1[j];
+            const next = pass1[j + 1];
+            result = op === '+' ? result + next : result - next;
+        }
+
+        return Number(result.toFixed(6));
+    };
+
+    const updateCalcDisplay = () => {
+        calcDisplay.value = calcExpression.replace(/\./g, ',');
+    };
+
+    window.toggleCalc = () => { calcWidget.classList.toggle('hidden'); };
+
+    window.calcNum = (n) => {
+        if (calcExpression === '0' && n !== '.') calcExpression = n;
+        else calcExpression += n;
+        updateCalcDisplay();
+    };
+
+    window.calcOp = (op) => {
+        const last = calcExpression.slice(-1);
+        if (['+', '-', '*', '/'].includes(last)) {
+            calcExpression = calcExpression.slice(0, -1) + op;
+        } else {
+            calcExpression += op;
+        }
+        updateCalcDisplay();
+    };
+
+    window.calcClear = () => { calcExpression = '0'; updateCalcDisplay(); };
+
+    window.calcDelete = () => {
+        calcExpression = calcExpression.slice(0, -1) || '0';
+        updateCalcDisplay();
+    };
+
+    window.calcEqual = () => {
+        try {
+            const res = evaluateExpression(calcExpression);
+            calcExpression = String(res);
+            updateCalcDisplay();
+        } catch {
+            calcDisplay.value = 'Erro';
+            calcExpression = '0';
         }
     };
-    window.togglePrevisto = (id) => { const d=loadData(); const x=d.previstos.find(i=>i.id===id); if(x) x.paid=!x.paid; saveData(d); updateUI(); };
-    window.deletePrevisto = (id) => { const d=loadData(); d.previstos=d.previstos.filter(i=>i.id!==id); saveData(d); updateUI(); };
 
-    // --- CALCULADORA (COM SUPORTE TECLADO REVISADO) ---
-    window.toggleCalc = () => { document.getElementById('calc-widget').classList.toggle('hidden'); };
-    let calcExpression = "0";
-    const display = document.getElementById('calc-display');
-    
-    window.calcNum = (n) => { calcExpression = calcExpression === "0" ? n : calcExpression + n; display.value = calcExpression; };
-    window.calcOp = (op) => { if (!['+', '-', '*', '/'].includes(calcExpression.slice(-1))) calcExpression += op; display.value = calcExpression; };
-    window.calcClear = () => { calcExpression = "0"; display.value = "0"; };
-    window.calcDelete = () => { calcExpression = calcExpression.slice(0, -1) || "0"; display.value = calcExpression; };
-    window.calcEqual = () => { try { calcExpression = eval(calcExpression).toString(); display.value = calcExpression; } catch { display.value = "Erro"; calcExpression = "0"; } };
-
-    // Escutador Global do Teclado para Calculadora
+    // Atalhos de teclado da calculadora (ignora quando foco está em inputs/selects)
     document.addEventListener('keydown', (e) => {
-        const calcWidget = document.getElementById('calc-widget');
-        if (calcWidget.classList.contains('hidden')) return; // Só funciona se estiver aberta
+        if (calcWidget.classList.contains('hidden')) return;
+        const activeTag = document.activeElement?.tagName;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) return;
 
         const key = e.key;
-        
-        if (/[0-9\.]/.test(key)) {
+        if (/^[0-9]$/.test(key)) {
             calcNum(key);
+        } else if (key === '.' || key === ',') {
+            calcNum('.');
         } else if (['+', '-', '*', '/'].includes(key)) {
             calcOp(key);
         } else if (key === 'Enter' || key === '=') {
-            e.preventDefault(); // Evita dar submit em algum form por acidente
+            e.preventDefault();
             calcEqual();
         } else if (key === 'Backspace') {
             calcDelete();
@@ -979,20 +1144,110 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // BACKUP
+    // --- BACKUP GLOBAL E RESTAURAÇÃO ---
     window.exportData = () => {
-        const month = monthFilter.value;
-        const backup = { mes: month, ...loadData() };
+        const allMonths = getAllStoredMonths();
+        if (!allMonths.includes(monthFilter.value)) allMonths.push(monthFilter.value);
+        allMonths.sort();
+
+        const monthsPayload = {};
+        allMonths.forEach(m => {
+            monthsPayload[m] = loadMonthData(m);
+        });
+
+        const backup = {
+            app: 'painel_financeiro',
+            version: 2,
+            exportedAt: new Date().toISOString(),
+            months: monthsPayload
+        };
+
         const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `anna_pessoal_backup_${month}.json`; a.click();
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `painel_financeiro_backup_${getLocalToday()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Backup de ${allMonths.length} mês(es) exportado!`);
     };
 
-    // INÍCIO
-    monthFilter.onchange = updateUI;
-    const today = new Date();
-    monthFilter.value = today.toISOString().substring(0, 7);
-    expenseDateInput.value = today.toISOString().split('T')[0];
+    window.triggerRestore = () => {
+        restoreInput.value = '';
+        restoreInput.click();
+    };
+
+    restoreInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+            try {
+                const parsed = JSON.parse(reader.result);
+
+                // Suporta formato novo (multi-meses) e formato antigo (mês único)
+                if (parsed.months && typeof parsed.months === 'object') {
+                    const monthNames = Object.keys(parsed.months);
+                    if (monthNames.length === 0) throw new Error('Backup vazio');
+
+                    const ok = confirm(`Deseja restaurar ${monthNames.length} mês(es) deste backup? Os dados atuais desses meses serão substituídos.`);
+                    if (!ok) return;
+
+                    monthNames.forEach(m => {
+                        const raw = parsed.months[m];
+                        saveMonthData({
+                            rendas: raw.rendas || [],
+                            avulsas: raw.avulsas || raw.bartender || [],
+                            aportes: raw.aportes || [],
+                            contas: raw.contas || [],
+                            despesas: raw.despesas || [],
+                            previstos: raw.previstos || []
+                        }, m);
+                    });
+
+                    cancelAllEdits();
+                    updateUI();
+                    showToast(`Backup restaurado (${monthNames.length} mês(es))!`);
+                } else if (parsed.mes) {
+                    const ok = confirm(`Deseja restaurar o mês ${parsed.mes} deste backup? Os dados atuais desse mês serão substituídos.`);
+                    if (!ok) return;
+
+                    saveMonthData({
+                        rendas: parsed.rendas || [],
+                        avulsas: parsed.avulsas || parsed.bartender || [],
+                        aportes: parsed.aportes || [],
+                        contas: parsed.contas || [],
+                        despesas: parsed.despesas || [],
+                        previstos: parsed.previstos || []
+                    }, parsed.mes);
+
+                    monthFilter.value = parsed.mes;
+                    cancelAllEdits();
+                    syncExpenseDateToMonth();
+                    updateUI();
+                    showToast(`Mês ${parsed.mes} restaurado com sucesso!`);
+                } else {
+                    throw new Error('Formato não reconhecido');
+                }
+            } catch {
+                showToast('Arquivo de backup inválido ou corrompido.');
+            }
+        };
+        reader.readAsText(file);
+    });
+
+    // --- INICIALIZAÇÃO ---
+    migrateLegacyData();
+    monthFilter.value = getLocalYearMonth();
+    syncExpenseDateToMonth();
+
+    monthFilter.addEventListener('change', () => {
+        cancelAllEdits();
+        syncExpenseDateToMonth();
+        updateUI();
+    });
+
     updateUI();
 });
 </script>
