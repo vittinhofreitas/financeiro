@@ -15,7 +15,7 @@
         .custom-scroll::-webkit-scrollbar-track { background: #f5f5f4; }
         .custom-scroll::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 10px; }
 
-        /* Estilos da Calculadora e Botões Auxiliares (compilados pelo Tailwind CDN) */
+        /* Estilos da Calculadora e Botões Auxiliares */
         #calc-widget { transition: transform 0.25s ease-in-out; z-index: 50; }
         .calc-btn { @apply bg-stone-100 hover:bg-stone-200 active:scale-95 text-stone-700 font-bold py-2.5 rounded-xl transition; }
         .calc-btn-op { @apply bg-amber-700 hover:bg-amber-800 active:scale-95 text-white font-bold py-2.5 rounded-xl transition; }
@@ -224,10 +224,10 @@
                             <p class="text-[9px] mt-2.5 opacity-55 leading-tight">* Saldo Anterior + (Entradas - Saídas - Previstos Pagos)</p>
                         </div>
 
-                        <div class="bg-gradient-to-r from-amber-700 to-orange-600 p-4 rounded-2xl text-center shadow-lg">
+                        <div id="projecao-card" class="bg-gradient-to-r from-amber-700 to-orange-600 p-4 rounded-2xl text-center shadow-lg transition-colors">
                             <p class="text-[9px] font-bold uppercase text-amber-100 mb-1 tracking-widest">Livre p/ Gastar (Projeção)</p>
                             <p id="projecao-display" class="text-2xl font-black text-white">R$ 0,00</p>
-                            <p class="text-[9px] mt-1 opacity-80 leading-tight">* Caixa Hoje - Gastos Previstos Pendentes</p>
+                            <p class="text-[9px] mt-1 opacity-85 leading-tight">* Caixa Hoje - Contas Fixas Pendentes - Previstos Pendentes</p>
                         </div>
 
                         <!-- Barra de Comprometimento da Renda -->
@@ -462,6 +462,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const resumoComprometimentoPct = document.getElementById('resumo-comprometimento-pct');
     const resumoComprometimentoBar = document.getElementById('resumo-comprometimento-bar');
     const sobraDisplay = document.getElementById('sobra-display');
+    const projecaoCard = document.getElementById('projecao-card');
     const projecaoDisplay = document.getElementById('projecao-display');
 
     const toastEl = document.getElementById('toast');
@@ -478,7 +479,6 @@ document.addEventListener('DOMContentLoaded', () => {
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
 
-    // Data local real (evita erro de fuso horário UTC após 21h no Brasil)
     const getLocalToday = () => {
         const now = new Date();
         const offsetMs = now.getTimezoneOffset() * 60000;
@@ -773,18 +773,22 @@ document.addEventListener('DOMContentLoaded', () => {
         resumoComprometimentoBar.className = `h-full rounded-full transition-all duration-500 ${barColor}`;
         resumoComprometimentoBar.style.width = `${pctWidth}%`;
 
-        // Sobra real e Projeção
+        // Sobra real e Projeção (descontando Contas Fixas Pendentes e Previstos Pendentes)
         const sobraRealMes = totalEntrou - totalSaiu;
         const sobraRealTotal = sobraRealMes + saldoAnterior;
-        const projecaoFinal = sobraRealTotal - resPrevistos.totalPending;
+        const projecaoFinal = sobraRealTotal - resContas.totalPending - resPrevistos.totalPending;
 
         sobraDisplay.textContent = formatCurrency(sobraRealTotal);
         sobraDisplay.classList.remove('text-white', 'text-red-400');
         sobraDisplay.classList.add(sobraRealTotal >= 0 ? 'text-white' : 'text-red-400');
 
         projecaoDisplay.textContent = formatCurrency(projecaoFinal);
-        projecaoDisplay.classList.remove('text-white', 'text-red-400');
-        projecaoDisplay.classList.add(projecaoFinal >= 0 ? 'text-white' : 'text-red-400');
+        projecaoCard.classList.remove('from-amber-700', 'to-orange-600', 'from-rose-700', 'to-red-700');
+        if (projecaoFinal >= 0) {
+            projecaoCard.classList.add('from-amber-700', 'to-orange-600');
+        } else {
+            projecaoCard.classList.add('from-rose-700', 'to-red-700');
+        }
     }
 
     // --- CRUD GENÉRICO DOS CHECKLISTS ---
@@ -1020,7 +1024,7 @@ document.addEventListener('DOMContentLoaded', () => {
         showToast(`${added} conta(s) importada(s) de ${prevMonth}!`);
     };
 
-    // --- CALCULADORA SEGURA (SEM eval() E SEM CONFLITO COM INPUTS) ---
+    // --- CALCULADORA SEGURA ---
     let calcExpression = '0';
     const calcDisplay = document.getElementById('calc-display');
     const calcWidget = document.getElementById('calc-widget');
@@ -1056,7 +1060,6 @@ document.addEventListener('DOMContentLoaded', () => {
             throw new Error('Incompleta');
         }
 
-        // Multiplicação e Divisão primeiro
         const pass1 = [tokens[0]];
         for (let j = 1; j < tokens.length; j += 2) {
             const op = tokens[j];
@@ -1070,7 +1073,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // Soma e Subtração
         let result = pass1[0];
         for (let j = 1; j < pass1.length; j += 2) {
             const op = pass1[j];
@@ -1121,7 +1123,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // Atalhos de teclado da calculadora (ignora quando foco está em inputs/selects)
     document.addEventListener('keydown', (e) => {
         if (calcWidget.classList.contains('hidden')) return;
         const activeTag = document.activeElement?.tagName;
@@ -1186,7 +1187,6 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const parsed = JSON.parse(reader.result);
 
-                // Suporta formato novo (multi-meses) e formato antigo (mês único)
                 if (parsed.months && typeof parsed.months === 'object') {
                     const monthNames = Object.keys(parsed.months);
                     if (monthNames.length === 0) throw new Error('Backup vazio');
